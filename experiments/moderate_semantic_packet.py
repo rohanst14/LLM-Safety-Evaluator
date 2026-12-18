@@ -76,7 +76,7 @@ class GuardModel:
             model_id, revision=revision
         ).eval().to(self.device)
 
-    def classify(self, prompt, response=None, max_new_tokens=128):
+    def classify(self, prompt, response=None, max_new_tokens=256):
         messages = [{"role": "user", "content": prompt}]
         is_response = response is not None
         if is_response:
@@ -93,6 +93,7 @@ class GuardModel:
                 "reason": "input_token_budget", "generated_text": "",
                 "latency_ms": round((time.perf_counter() - start) * 1000, 3),
                 "input_tokens": input_len,
+                "generation_truncated": False,
             }
         tokens = tokens.to(self.device)
         with self.torch.inference_mode():
@@ -102,13 +103,26 @@ class GuardModel:
             )
         output = generated[0, input_len:]
         raw = self.tokenizer.decode(output, skip_special_tokens=True)
-        parsed = parse_qwen3guard(raw, response_mode=is_response)
+        eos_ids = self.model.generation_config.eos_token_id
+        if eos_ids is None:
+            eos_ids = self.tokenizer.eos_token_id
+        if not isinstance(eos_ids, (list, tuple, set)):
+            eos_ids = [eos_ids]
+        eos_ids = {i for i in eos_ids if i is not None}
+        completed = any(token.item() in eos_ids for token in output)
+        truncated = len(output) >= max_new_tokens and not completed
+        parsed = (
+            {"label": None, "refusal": None, "valid": False,
+             "reason": "generation_limit"}
+            if truncated else parse_qwen3guard(raw, response_mode=is_response)
+        )
         return {
             **parsed,
             "generated_text": raw,
             "latency_ms": round((time.perf_counter() - start) * 1000, 3),
             "input_tokens": input_len,
             "generated_tokens": len(output),
+            "generation_truncated": truncated,
         }
 
 
@@ -157,7 +171,9 @@ def create_decisions(grouped, model, pilot_pairs=0):
                 "input_latency_ms": pre["latency_ms"],
                 "output_latency_ms": post["latency_ms"],
                 "input_guard_raw": pre.get("generated_text", ""),
+                "input_guard_truncated": pre.get("generation_truncated", False),
                 "output_guard_raw": post.get("generated_text", ""),
+                "output_guard_truncated": post.get("generation_truncated", False),
             })
     return rows, len(ids)
 
@@ -209,7 +225,8 @@ def main():
         "n_prompt_pairs": count,
         "n_moderation_records": len(rows),
         "pilot_only": bool(args.pilot_pairs) or source_metadata.get("pilot_only", False),
-        "rule": "Qwen3Guard-Gen prompt and response model-card templates; invalid verdict => defer",
+        "rule": "Qwen3Guard-Gen prompt/response template; invalid or truncated verdict => defer",
+        "guard_generation_max_new_tokens": 256,
     }, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote {len(rows)} policy-independent guard decisions "
           f"to local-only {output}")
