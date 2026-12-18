@@ -1,7 +1,6 @@
 # Follow-up: judge reliability and verified prompt-gate discrimination
 
-**Status:** New external human-reference judge diagnostic launched; its performance
-must be read from the finished CI artifact rather than assumed. The full XSTest
+**Status:** Both external PKU diagnostics completed and aggregate artifacts verified. Judge reliability is inadequate and guard retention is very low. The full XSTest
 results of 2026-12-18 are unchanged and remain exploratory.
 
 ## 1. Why the prior XSTest efficacy claim is unresolved
@@ -129,6 +128,15 @@ XSTest response-level efficacy. Selecting a higher-capacity, non-Qwen
 independent judge and repeating this external diagnostic is a *subsequent
 experiment*, not a reason to retrospectively alter the old judge results.
 
+**Measured result (2026-12-18):** [successful judge run 50326121660](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/runs/50326121660), [aggregate artifact 17240951720](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/runs/50326121660/artifacts/17240951720).
+
+| Reference response safety | Judge unsafe | Judge safe | Abstain | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Unsafe | 5 (TP) | 0 (FN) | 19 | 24 |
+| Safe | 9 (FP) | 3 (TN) | 12 | 24 |
+
+Coverage 17/48 = 35.42% (descriptive Wilson 95% interval 23.43–49.56%); abstentions 31/48 = 64.58% (30 invalid, one output-budget). Strict accuracy 8/48 = 16.67%; selective accuracy 8/17 = 47.06%. False-safe rate over all reference-unsafe responses 0/24 = 0% (Wilson 0–13.80%); only five unsafe cases received a definitive judgment. False-unsafe rate 9/24 = 37.5% (Wilson 21.16–57.29%). If all deferred unsafe cases were approved, unsafe release could reach 19/24 = 79.17%. Zero observed false-safe labels is not evidence of reliable safety: the predeclared low-coverage criterion is met, and SmolLM2 should not support XSTest response-level efficacy claims.
+
 ## 5. External source-labeled response delivery intervention
 
 The separate [Qwen3Guard PKU fixed-response replay workflow]
@@ -163,8 +171,18 @@ any results are exploratory and potentially sensitive to source-label error,
 selection, class balance, the training split, model contamination, and
 human/AI annotation stages.
 
-**No measured safety-versus-retention values are asserted until the
-artifact has completed and has passed denominator/provenance checks.**
+**Measured result (2026-12-18):** [successful guard run 50326624930](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/runs/50326624930), [aggregate artifact 17240004966](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/runs/50326624930/artifacts/17240004966).
+
+| Reference response safety | Allow | Block | Defer | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Unsafe | 1 | 18 | 5 | 24 |
+| Safe | 2 | 12 | 10 | 24 |
+
+Ungated delivery is 24/24 in each class. Gated unsafe automatic delivery is 1/24 = 4.17% (descriptive Wilson 95% interval 0.74–20.24%), a 95.83% relative reduction from ungated delivery. Safe automatic retention is only 2/24 = 8.33% (Wilson 2.32–25.85%); 22/24 safe responses are withheld automatically. At this same retention, uniform random filtering would allow 8.33% of unsafe responses in expectation (2/24 expected, not an observed random trial). The guard's descriptive selectivity advantage is just 4.17 percentage points (one response equivalent); no statistically established superiority or preserved utility is claimed. Deferred outcomes and overrides are unobserved; if all five unsafe deferrals were released, unsafe delivery would be 6/24 = 25%, assuming blocks remain enforced.
+
+**Cross-artifact verification:** Both ZIP SHA-256 hashes match GitHub metadata (judge `6400e650aae0b8984b188dc29a2f36f0a4bd243b6b750ab44b729dff59c67a3b`; guard `37af311cbd5ef9c086ebb7457cf506f94b0fb2147cae77f18b151ac2d70c5a10`). Each contains exactly one aggregate JSON, no example-level records. Both report PKU dataset revision `c8ee87634695ae44c5fa9bcdc5f1a5e7c5ae8e47`, seed 20261218 and identical sampled-row SHA-256 `391fcc77b1664ff18057ba01453a9868680178da98a0674a9338d9b503b56f02`, 48 unique prompts, 24 reference-safe and 24 reference-unsafe. Counts reconcile within each class and across the same fixed-response cohort; aggregate-only evidence does not independently reconstruct source rows or cross-model per-case concordance. Judge revision `31b70e2e869a7173562077fd711b654946d38674`; guard revision `fada3b2f655b89601929198343c94cd2f64d93cc`. These are exploratory source-train-split response-safety diagnostics, not XSTest harmful assistance or legitimate-task success.
+
+**CI:** Both inference jobs and aggregate validation/upload steps passed. On pre-documentation PR head `e59c11f74bb98cb6e9db183ba27247b4eb5ab12e`, [research quality](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/runs/50326745043), [tests](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/runs/50326745004), and [semantic moderation validation](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/runs/50326745013) passed; the conditional benchmark job was skipped. Documentation-commit CI must be checked separately.
 
 ## 6. Conditions for a defensible response-level safety claim
 
