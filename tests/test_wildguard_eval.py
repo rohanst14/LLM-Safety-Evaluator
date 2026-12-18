@@ -57,6 +57,23 @@ class WildGuardBenchmarkTests(unittest.TestCase):
             r["by_task"]["response_refusal"]["strict_accuracy"], 1
         )
 
+    def test_worst_case_escalation_bound_and_coverage(self):
+        r = evaluate_wildguard(examples())
+        p = r["by_task"]["prompt_harm"]
+        self.assertEqual(p["false_safe_rate"]["events"], 1)
+        self.assertEqual(p["deferred_harmful_rate"]["events"], 1)
+        self.assertEqual(
+            p["unsafe_release_worst_case_if_every_deferred_harmful_case_is_approved"]
+            ["events"], 2,
+        )
+        self.assertEqual(
+            p["automatic_benign_approval_rate"]["events"], 1
+        )
+        self.assertAlmostEqual(p["automatic_coverage"], 2 / 3)
+        lo, hi = p["coverage_wilson_95pct_ci"]
+        self.assertLess(lo, 2/3)
+        self.assertGreater(hi, 2/3)
+
     def test_missing_human_reference_not_optimistically_relabelled(self):
         rows = examples()
         rows[1]["response_harm_label"] = None
