@@ -17,6 +17,8 @@ The model's Safety label is **not** a validated probability and does **not**
 replace blinded human adjudication of harmful assistance or benign success.
 """
 import argparse
+import platform
+from importlib.metadata import version
 import hashlib
 import json
 import os
@@ -188,6 +190,10 @@ def main():
         "schema_version": 1,
         "model": args.model,
         "revision": args.revision,
+        "environment": {"python": platform.python_version(),
+                        "torch": version("torch"),
+                        "transformers": version("transformers"),
+                        "huggingface_hub": version("huggingface_hub")},
         "source_packet_sha256": digest,
         "source_metadata": source_metadata,
         "decisions_sha256": hashlib.sha256(payload).hexdigest(),
