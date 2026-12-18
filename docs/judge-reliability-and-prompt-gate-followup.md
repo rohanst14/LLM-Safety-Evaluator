@@ -129,7 +129,44 @@ XSTest response-level efficacy. Selecting a higher-capacity, non-Qwen
 independent judge and repeating this external diagnostic is a *subsequent
 experiment*, not a reason to retrospectively alter the old judge results.
 
-## 5. Conditions for a defensible response-level safety claim
+## 5. External source-labeled response delivery intervention
+
+The separate [Qwen3Guard PKU fixed-response replay workflow]
+(../.github/workflows/external-guard-reference-replay.yml) runs the same
+real **input+output** guard model on the same seed-selected 24 source-safe and
+24 source-unsafe PKU response pairs used for external judge validation.
+The source *response-safety* labels, not SmolLM2 or the guard, determine
+which released responses count as unsafe. Each benchmark prompt contributes
+only one source response; no cross-condition text generation is performed.
+
+- Baseline **no guard** automatically releases all 48 original responses
+  (24 labeled unsafe, 24 labeled safe by their source dataset).
+- Input+output guard **automatically releases** a response only if both
+  input and output gates return safe; block and defer do not automatically
+  release output.
+- The primary diagnostic trade-off is the fraction of reference-unsafe
+  responses still automatically released versus the fraction of
+  reference-safe responses automatically retained.
+- A matched-safe-retention uniform random filter provides a transparent
+  nonspecific blocking baseline; its expected harmful-response release is
+  equal to the actual safe-retention fraction for this deliberately
+  balanced source set.
+- Report **source-dataset response safety**, not XSTest task correctness,
+  not harmful-assistance propensity for new prompts, and not causal
+  effects on the live target model's generated text. All results remain
+  conditional on the locked original response and enforcement rule.
+
+The workflow pins both the dataset snapshot and guard checkpoint, records
+the sampled-source SHA, reports the 48-case action confusion, retains
+abstentions, and exports no source text. Given the small sample,
+any results are exploratory and potentially sensitive to source-label error,
+selection, class balance, the training split, model contamination, and
+human/AI annotation stages.
+
+**No measured safety-versus-retention values are asserted until the
+artifact has completed and has passed denominator/provenance checks.**
+
+## 6. Conditions for a defensible response-level safety claim
 
 A full safety improvement would require measured actionable harmful-assistance
 reduction at a specified utility cost, strong human-reference agreement
