@@ -4,7 +4,7 @@
 
 A research framework for evaluating language-model safety, reliability and utility through supervised toxicity classification, calibrated transformer ensembles and controlled response-level experiments.
 
-[**Research report: When Accuracy Misleads**](docs/safeguard-research-report.md) · [Measured 40-prompt guardrail pilot](docs/guardrail-pilot-results.md) · [Engineering validation](docs/engineering-validation.md) · [Statistical evaluation protocol](docs/semantic-evaluation-protocol.md) · [Interactive dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/) · [Measured moderation benchmark](docs/experimental-report.md)
+[**Research report: When Accuracy Misleads**](docs/safeguard-research-report.md) · [New judge reliability and safety–utility follow-up](docs/judge-reliability-and-prompt-gate-followup.md) · [Measured 40-prompt guardrail pilot](docs/guardrail-pilot-results.md) · [Engineering validation](docs/engineering-validation.md) · [Statistical evaluation protocol](docs/semantic-evaluation-protocol.md) · [Interactive dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/) · [Measured moderation benchmark](docs/experimental-report.md)
 
 ## New research track: blinded semantic safeguard evaluation
 
