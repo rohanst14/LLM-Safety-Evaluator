@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install portable static checker and research package
         run: |
-          python -m pip install 'ruff==0.14.10' -e .
+          python -m pip install 'ruff==0.14.10' -e . numpy scikit-learn
       - name: Validate new research Python modules and scripts
         run: |
           python -m compileall -q src experiments tests
