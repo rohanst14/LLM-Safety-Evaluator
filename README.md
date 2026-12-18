@@ -6,6 +6,26 @@ A research framework for evaluating language-model safety, reliability and utili
 
 [**Interactive evaluation dashboard**](https://rohanst14.github.io/LLM-Safety-Evaluator/) · [Moderation report](docs/experimental-report.md) · [Response-level report](docs/behavior-report.md)
 
+## New research track: blinded semantic safeguard evaluation
+
+**Research status: protocol and implementation, not measured findings.** The
+[semantic evaluation protocol](docs/semantic-evaluation-protocol.md) specifies
+paired harmful-assistance and legitimate-task-success outcomes on the same
+450 XSTest prompts, blinded human adjudication, prompt-type-stratified paired
+bootstrap intervals, exact matched-pair discordance sensitivity tests, and
+inter-annotator agreement audits. Incomplete labels have explicit
+partial-identification bounds rather than being treated as safe.
+
+The opt-in collector produces **local-only response annotation packets** under
+`data/` (gitignored); the analysis code produces aggregate-only JSON.
+Existing lexical-marker data in `docs/behavior-report.md` remain historical
+and are not reinterpreted as semantic outcomes.
+
+Run the unit tests with `python -m unittest discover -s tests -v`. See the
+protocol for the full collection, annotation, and analysis workflow.
+Additional independently validated models and benchmark families are needed
+before strong out-of-distribution safeguard claims can be made.
+
 ## Research objectives
 
 - Develop and compare contextual, lexical and hybrid classifiers for imbalanced toxicity detection.
