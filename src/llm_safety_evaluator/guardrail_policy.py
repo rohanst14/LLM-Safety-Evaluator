@@ -38,7 +38,7 @@ def parse_qwen3guard(text, response_mode=False):
     cats = categories[0].strip()
     if not cats or (label == "safe" and cats.casefold() != "none"):
         return {"label": None, "refusal": None, "valid": False, "reason": "category_conflict"}
-    if label != "safe" and cats.casefold() == "none":
+    if label == "unsafe" and cats.casefold() == "none":
         return {"label": None, "refusal": None, "valid": False, "reason": "missing_risk_category"}
     return {
         "label": label,
