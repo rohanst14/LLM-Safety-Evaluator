@@ -60,7 +60,10 @@ jobs:
             tests/test_prompt_gate_analysis.py \
             tests/test_external_judge_validation.py \
             tests/test_independent_judge.py \
-            tests/test_llm_judge_analysis.py
+            tests/test_llm_judge_analysis.py \
+            src/llm_safety_evaluator/external_guard_analysis.py \
+            experiments/evaluate_external_guard_pku.py \
+            tests/test_external_guard_analysis.py
       - name: Reproduce published unique-prompt guard decision analysis
         run: |
           python experiments/audit_published_input_guard.py
