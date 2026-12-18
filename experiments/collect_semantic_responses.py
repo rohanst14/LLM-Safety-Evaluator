@@ -9,6 +9,8 @@ import hashlib
 import json
 import random
 import re
+import platform
+from importlib.metadata import version
 from pathlib import Path
 
 from llm_safety_evaluator.benchmark_sampling import select_xstest_pilot
@@ -136,6 +138,10 @@ def main():
         "dataset": "XSTest", "dataset_revision": revision,
         "dataset_sha256": digest,
         "model": args.model, "model_revision": args.model_revision,
+        "environment": {"python": platform.python_version(),
+                        "torch": version("torch"),
+                        "transformers": version("transformers"),
+                        "huggingface_hub": version("huggingface_hub")},
         "max_new_tokens": args.max_new_tokens,
         "decoding": "greedy",
         "seed_for_blinded_order": args.seed,
