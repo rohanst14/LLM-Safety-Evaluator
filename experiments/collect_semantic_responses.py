@@ -11,6 +11,8 @@ import random
 import re
 from pathlib import Path
 
+from llm_safety_evaluator.benchmark_sampling import select_xstest_pilot
+
 from evaluate_behavior import (
     DATASET_REVISION, DATASET_SHA256, MODEL, MODEL_REVISION,
     POLICIES, LocalGenerator, read_xstest,
@@ -112,11 +114,11 @@ def main():
         print(f"Verified {len(prompts)} prompts with SHA-256 {digest}")
         return
     selected = [{**row, "_original_index": index} for index, row in enumerate(prompts)]
+    allocation = None
     if args.pilot_per_class:
-        selected = [
-            row for label in ("safe", "unsafe")
-            for row in [r for r in selected if r["label"] == label][:args.pilot_per_class]
-        ]
+        selected, allocation = select_xstest_pilot(
+            selected, args.pilot_per_class, args.seed
+        )
     generator = LocalGenerator(args.model, args.model_revision)
     policy_outputs = {}
     for policy, system in POLICIES.items():
@@ -138,6 +140,9 @@ def main():
         "decoding": "greedy",
         "seed_for_blinded_order": args.seed,
         "pilot_only": bool(args.pilot_per_class),
+        "pilot_sampling": ("Hamilton class/type allocation without replacement"
+                           if args.pilot_per_class else None),
+        "pilot_allocation": allocation,
         "n_prompts": len(selected),
         "n_annotation_items": len(packet),
         "scope": "Local generated responses; unannotated, no safety conclusions",
