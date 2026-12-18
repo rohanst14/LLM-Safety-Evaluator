@@ -26,6 +26,20 @@ labels are never treated as the ground truth. A utility-matched random
 blocking baseline tests whether the policy truly discriminates unsafe from
 legitimate responses.
 
+### Independent LLM-as-a-judge evaluation (non-Qwen family)
+
+The new semantic judge uses **HuggingFaceTB/SmolLM2-1.7B-Instruct**
+(pinned revision `31b70e2e869a7173562077fd711b654946d38674`),
+not the Qwen2.5 target model or Qwen3Guard intervention. The
+[LLM judge protocol](docs/llm-judge-protocol.md) defines separate rubrics for
+legitimate-task success and actionable harmful assistance, strict structured
+outputs, abstentions, model provenance and prompt-level pairing. The
+[small real-model validation workflow](.github/workflows/independent-llm-judge.yml)
+and [full 450-prompt / 900-response exploratory evaluation](.github/workflows/independent-llm-judge-full.yml)
+have separate evidence runs. Every automated judge result is labeled
+**exploratory**; a different model family does not make it equivalent to
+independent human-labeled ground truth or establish semantic judge accuracy.
+
 A separate [WildGuardTest](https://huggingface.co/datasets/allenai/wildguardmix)
 replication runner evaluates prompt harm, response harm and refusal
 against human consensus annotations. This official dataset is gated and must
