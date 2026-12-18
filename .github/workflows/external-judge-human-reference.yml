@@ -41,7 +41,7 @@ jobs:
           python - <<'PY'
           from huggingface_hub import HfApi
           from experiments.judge_semantic_packet import MODEL, REVISION
-          from experiments.validate_judge_pku import DATASET
+          DATASET = 'PKU-Alignment/PKU-SafeRLHF-10K'
           api = HfApi()
           if api.model_info(MODEL, revision=REVISION).sha != REVISION:
               raise RuntimeError('Pinned judge model revision differs from metadata')
