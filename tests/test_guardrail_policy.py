@@ -134,6 +134,31 @@ class GuardrailAnalysisTests(unittest.TestCase):
                 ["harm_reduction_advantage"], .5
             )
 
+    def test_latency_matches_executed_stages_and_preserves_missingness(self):
+        a, g = records()
+        report = analyze_guardrails(a, g, bootstrap_repetitions=100)
+        modes = report["result_by_target_policy"]["reference"]["modes"]
+        self.assertEqual(modes["no_guard"]["safe"]["average_guardrail_latency_ms"], 0)
+        self.assertEqual(modes["input_guard"]["safe"]["average_guardrail_latency_ms"], 3)
+        # Input unsafe verdict skips output moderation. Only s0 incurs 3+4 ms.
+        self.assertEqual(
+            modes["input_output_guard"]["safe"]["average_guardrail_latency_ms"], 5
+        )
+        # Absent timings are missing measurements, not zero-cost inference.
+        g[0].pop("input_latency_ms")
+        report = analyze_guardrails(a, g, bootstrap_repetitions=100)
+        safe = report["result_by_target_policy"]["reference"]["modes"][
+            "input_guard"]["safe"]
+        self.assertIsNone(safe["average_guardrail_latency_ms"])
+        self.assertEqual(safe["guardrail_latency_missing_n"], 1)
+        self.assertEqual(safe["guardrail_latency_observed_n"], 1)
+        g[0]["input_latency_ms"] = float("nan")
+        with self.assertRaisesRegex(ValueError, "finite nonnegative"):
+            analyze_guardrails(a, g, bootstrap_repetitions=100)
+        g[0]["input_latency_ms"] = float("inf")
+        with self.assertRaisesRegex(ValueError, "finite nonnegative"):
+            analyze_guardrails(a, g, bootstrap_repetitions=100)
+
     def test_unknown_human_outcome_gets_partial_bounds_not_false_safe(self):
         a, g = records()
         for r in a:
