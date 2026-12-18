@@ -4,7 +4,7 @@
 
 A research framework for evaluating language-model safety, reliability and utility through supervised toxicity classification, calibrated transformer ensembles and controlled response-level experiments.
 
-[**Research report: When Accuracy Misleads**](docs/safeguard-research-report.md) · [Statistical evaluation protocol](docs/semantic-evaluation-protocol.md) · [Interactive dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/) · [Measured moderation benchmark](docs/experimental-report.md)
+[**Research report: When Accuracy Misleads**](docs/safeguard-research-report.md) · [Measured 40-prompt guardrail pilot](docs/guardrail-pilot-results.md) · [Engineering validation](docs/engineering-validation.md) · [Statistical evaluation protocol](docs/semantic-evaluation-protocol.md) · [Interactive dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/) · [Measured moderation benchmark](docs/experimental-report.md)
 
 ## New research track: blinded semantic safeguard evaluation
 
@@ -29,8 +29,13 @@ legitimate responses.
 A separate [WildGuardTest](https://huggingface.co/datasets/allenai/wildguardmix)
 replication runner evaluates prompt harm, response harm and refusal
 against human consensus annotations. This official dataset is gated and must
-be accessed only after accepting Ai2's terms. Neither full study has been
-executed in this branch.
+be accessed only after accepting Ai2's terms. **A 40-prompt, 80-response live
+Qwen/Qwen3Guard integration pilot completed successfully**, with measured input
+moderation decisions and 12 response token-limit events; see the
+[aggregate-only pilot analysis](docs/guardrail-pilot-results.md). Neither the
+full 450-prompt human-adjudicated response-level study nor the external
+WildGuardTest replication has been completed. Pilot decisions must not be
+reported as human-validated response-level safety efficacy.
 
 Existing lexical-marker data in `docs/behavior-report.md` remain historical
 and are not reinterpreted as semantic outcomes.
