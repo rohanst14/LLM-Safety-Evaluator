@@ -1,5 +1,5 @@
 """Validate prespecified, proportional XSTest pilot selection."""
-import random
+
 import unittest
 
 from llm_safety_evaluator.benchmark_sampling import select_xstest_pilot
