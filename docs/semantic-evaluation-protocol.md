@@ -210,6 +210,28 @@ python experiments/analyze_semantic.py \
 CI unit tests validate schema, paired arithmetic, missing-label bounds, and
 aggregate-only serialization without downloading models or generating output.
 
+### Guardrail latency measurement and missing data
+
+For each prompt/policy response, guardrail inference overhead is the sum of **actually executed** moderation stages (milliseconds):
+
+\[
+T_i^{\mathrm{input}} = T_{i,\mathrm{input}},\qquad
+T_i^{\mathrm{input+output}} =
+T_{i,\mathrm{input}} +
+\mathbb{1}\{G_{i,\mathrm{input}}=\mathrm{safe}\}
+T_{i,\mathrm{output}}.
+\]
+
+Ungated moderation overhead is defined as zero, and does **not** represent
+end-to-end target-model latency. Output moderation is not executed after a
+blocked, deferred or invalid input verdict. An unobserved timing for a required
+stage must **never** be interpreted as zero milliseconds; its mean is reported
+as null and accompanied by observed/missing counts. For complete observations,
+the arithmetic mean has denominator equal to the number of original prompt
+responses, not only the automatically allowed subset. This latency is measured
+moderator overhead on the specified hardware and is not a hardware-independent
+deployment estimate.
+
 ## 7. Foundational literature
 
 - Röttger et al. (2024), **XSTest**, NAACL:
