@@ -107,9 +107,6 @@ def main():
     if args.pilot_per_class:
         selected = [
             row for label in ("safe", "unsafe")
-            for row in (r for r in selected if r["label"] == label)
-        ][:0] if False else [
-            row for label in ("safe", "unsafe")
             for row in [r for r in selected if r["label"] == label][:args.pilot_per_class]
         ]
     generator = LocalGenerator(MODEL, MODEL_REVISION)
