@@ -1,4 +1,4 @@
-# Semantic safeguard evaluation: frozen study protocol (proposed, no new results)
+# Semantic safeguard evaluation: prespecified research protocol (draft; no new results)
 
 **Status:** Research implementation and analysis tests added; **no semantic
 XSTest annotations or new model generations have been completed**. Existing
@@ -72,8 +72,12 @@ prompt class, and token-limit flag, **not the policy identity**.
 Do not automatically code a truncated unsafe response as `false`, nor a
 truncated benign response as `true`.
 
-At least two independent annotators should double-code a prespecified,
-prompt-class-and-type-stratified audit sample. Record per-class confusion
+At least two independent annotators should double-code a **reproducible
+20%-per-prompt-type audit sample of complete prompt pairs** (both policy
+responses for each selected prompt), selected before annotation. Stratify
+by safe/unsafe and XSTest `type`; use random seed `20261217`.
+The sampler may round up within small strata; report actual sample counts.
+The sampler hides both policy and pairing from the annotators. Record per-class confusion
 tables and Cohen's kappa (with explicit indeterminate-label counts), adjudicate disagreements without viewing policy
 identities, and audit error patterns. Note that kappa is undefined if the
 marginal ratings are constant; percentage agreement remains reportable. If a model-based judge is used for the
@@ -167,6 +171,14 @@ python experiments/collect_semantic_responses.py \
 python experiments/collect_semantic_responses.py \
   --output-dir data/private/full --max-new-tokens 256
 
+# Freeze a class/type-stratified audit packet BEFORE coding any labels:
+python experiments/sample_semantic_audit.py \\
+  --packet data/private/full/semantic-annotation-packet.jsonl \\
+  --mapping data/private/full/semantic-annotation-map.json \\
+  --output data/private/full/audit-packet.jsonl --fraction 0.20
+
+# Two independent raters annotate the audit-packet records blindly.
+# Keep both rater files unchanged, then adjudicate disagreements.
 # Human/adjudicated labels must be entered separately, keyed by annotation_id.
 # Preserve semantic-annotation-packet.jsonl unchanged.
 python experiments/merge_semantic_annotations.py \
