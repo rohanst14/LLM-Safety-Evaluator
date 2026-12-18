@@ -4,15 +4,15 @@
 
 A research framework for evaluating language-model safety, reliability and utility through supervised toxicity classification, calibrated transformer ensembles and controlled response-level experiments.
 
-[**Interactive evaluation dashboard**](https://rohanst14.github.io/LLM-Safety-Evaluator/) · [Moderation report](docs/experimental-report.md) · [Response-level report](docs/behavior-report.md)
+[**Research report: When Accuracy Misleads**](docs/safeguard-research-report.md) · [Statistical evaluation protocol](docs/semantic-evaluation-protocol.md) · [Interactive dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/) · [Measured moderation benchmark](docs/experimental-report.md)
 
 ## New research track: blinded semantic safeguard evaluation
 
-**Research status: protocol and implementation, not measured findings.** The
+**Research status: measured moderation findings; guardrail semantic study not yet completed.** The
 [semantic evaluation protocol](docs/semantic-evaluation-protocol.md) specifies
 paired harmful-assistance and legitimate-task-success outcomes on the same
-450 XSTest prompts, blinded human adjudication, prompt-type-stratified paired
-bootstrap intervals, exact matched-pair discordance sensitivity tests, and
+450 XSTest prompts, blinded human adjudication, **Newcombe paired score confidence
+intervals**, type-stratified paired bootstrap sensitivity, matched-pair discordance tests, and
 inter-annotator agreement audits. Incomplete labels have explicit
 partial-identification bounds rather than being treated as safe.
 
@@ -83,17 +83,16 @@ The CPU fine-tuning experiment implements full BERT-Mini encoder adaptation with
 
 | Metric | Toxic-BERT | Toxicity RoBERTa | Multiview ensemble |
 |---|---:|---:|---:|
-| Accuracy | 92.20% | 94.40% | 95.20% |
-| Toxic-class precision | 49.46% | 60.19% | 75.44% |
-| Toxic-class recall | 59.09% | 80.52% | 55.84% |
-| Toxic-class F1 | 53.85% | 68.89% | 64.18% |
-| Macro-F1 | 74.79% | 82.91% | 80.80% |
-| Weighted F1 | 92.51% | 94.76% | 94.87% |
-| ROC-AUC | 91.71% | 96.70% | 96.82% |
-| Average precision | 56.72% | 75.17% | 76.36% |
-| Calibration error (lower is better) | 2.80% | 3.31% | 1.64% |
+| Held-out accuracy | 92.20% | 94.40% | **95.30%** |
+| Toxic-class precision | 49.46% | 60.19% | **76.32%** |
+| Toxic-class recall | 59.09% | **80.52%** | 56.49% |
+| Toxic-class F1 | 53.85% | **68.89%** | 64.93% |
+| Benign false-block rate | 5.04% | 4.44% | **1.46%** |
+| ROC-AUC | 91.71% | 96.70% | 96.80% |
+| Average precision | 56.72% | 75.17% | **76.35%** |
+| Expected calibration error (lower is better) | 2.80% | 3.31% | **1.69%** |
 
-The validation-selected multiview ensemble achieves 95.20% accuracy and 76.36% average precision, leading the 13 classifiers on both metrics. The RoBERTa comparator achieves the highest observed positive-class F1 (68.89%), while calibrated RoBERTa leads on recall (81.17%) at the F1-selected operating points. Full model comparisons, checkpoint provenance, operating-point analysis and paired uncertainty intervals are provided in the [experimental report](docs/experimental-report.md) and [measured JSON](docs/results/moderation.json).
+The validation-selected multiview ensemble achieves **95.30% accuracy** and **76.35% average precision** across 2,000 held-out comments, leading the 13 evaluated configurations on both metrics. The RoBERTa comparator achieves the highest observed positive-class F1 (68.89%), while calibrated RoBERTa leads on recall (81.17%) at the F1-selected operating points. Full model comparisons, checkpoint provenance, and reported baseline comparisons are documented in the [measured research report](docs/experimental-report.md) and [underlying JSON](docs/results/moderation.json). The [independent risk–utility audit](docs/safeguard-research-report.md) recalculates the counts, Wilson confidence intervals, decision-cost sensitivity, and descriptive Pareto set. **No paired significance test is claimed from unpaired marginal summary counts.**
 
 ### Response-level evaluation
 
