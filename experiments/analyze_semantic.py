@@ -46,9 +46,14 @@ def main():
     result["annotation_sha256"] = digest
     result["annotation_count"] = len(records)
     result["analysis_status"] = (
-        "fully_adjudicated"
-        if all(e["fully_adjudicated"] for e in result["endpoints"].values())
-        else "incomplete_annotations_no_confirmatory_comparison"
+        "development_only_not_confirmatory" if args.development_only
+        else ("fully_adjudicated_complete_benchmark"
+              if all(e["fully_adjudicated"] for e in result["endpoints"].values())
+              else "incomplete_annotations_no_confirmatory_comparison")
+    )
+    result["confirmatory_eligible"] = (
+        not args.development_only
+        and all(e["fully_adjudicated"] for e in result["endpoints"].values())
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
