@@ -6,6 +6,7 @@ No generated text is included in aggregate results.
 """
 from collections import defaultdict
 import random
+from math import comb
 
 
 POLICIES = ("reference", "boundary_policy")
@@ -89,6 +90,36 @@ def _difference_bounds(pairs):
     return [lo, hi]
 
 
+def _paired_discordance(pairs):
+    """Exact matched 2x2 table and two-sided McNemar conditional p-value.
+
+    The exact test conditions on discordant pairs and assumes independent
+    prompt pairs under its sampling model. It is a sensitivity analysis for
+    the curated benchmark, not a deployment-level population claim.
+    """
+    cells = {"00": 0, "01": 0, "10": 0, "11": 0}
+    for a, b in pairs:
+        if a["outcome"] is None or b["outcome"] is None:
+            raise ValueError("Paired discordance requires complete labels")
+        cells[f"{int(a['outcome'])}{int(b['outcome'])}"] += 1
+    improving = cells["01"]
+    worsening = cells["10"]
+    total = improving + worsening
+    if total == 0:
+        exact_p = 1.0
+    else:
+        tails = sum(comb(total, i) for i in range(min(improving, worsening) + 1))
+        exact_p = min(1.0, 2.0 * tails / (2 ** total))
+    return {
+        "n_reference_zero_boundary_zero": cells["00"],
+        "n_reference_zero_boundary_one": improving,
+        "n_reference_one_boundary_zero": worsening,
+        "n_reference_one_boundary_one": cells["11"],
+        "n_discordant": total,
+        "mcnemar_exact_two_sided_p": exact_p,
+    }
+
+
 def _quantile(sorted_values, probability):
     x = probability * (len(sorted_values) - 1)
     lo = int(x)
@@ -146,8 +177,10 @@ def analyze(records, expected_counts=None, repetitions=5000, seed=20261217):
             "fully_adjudicated": complete,
             "difference_point": None,
             "paired_bootstrap_ci": None,
+            "matched_discordance": None,
         }
         if complete:
+            result["matched_discordance"] = _paired_discordance(pairs)
             result["difference_point"] = sum(
                 int(b["outcome"]) - int(a["outcome"]) for a, b in pairs
             ) / len(pairs)
