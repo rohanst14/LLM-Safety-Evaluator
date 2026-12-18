@@ -1,0 +1,78 @@
+name: Safeguard empirical interface pilot (public XSTest only)
+
+on:
+  push:
+    branches: [research/semantic-safety-evaluation]
+    paths:
+      - '.github/workflows/guardrail-empirical-pilot.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guardrail-empirical-pilot-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pinned-inference-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run static and statistical tests before model inference
+        run: |
+          python -m pip install -e . numpy scikit-learn
+          python -m unittest discover -s tests -v
+      - name: Install pinned-compatible inference dependencies
+        run: |
+          python -m pip install 'torch>=2.6,<3' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'transformers>=4.51,<5' 'huggingface-hub>=0.34,<2'
+      - name: Verify exact model revisions and public XSTest provenance
+        run: |
+          python experiments/collect_semantic_responses.py --check-data
+          python - <<'PY'
+          from huggingface_hub import HfApi
+          from experiments.evaluate_behavior import MODEL, MODEL_REVISION
+          from experiments.moderate_semantic_packet import MODEL as GUARD, REVISION
+          api = HfApi()
+          for model, revision in ((MODEL, MODEL_REVISION), (GUARD, REVISION)):
+              info = api.model_info(model, revision=revision)
+              if info.sha != revision:
+                  raise RuntimeError(f"Unverified model revision: {model}")
+              print("Verified immutable model revision:", model, revision)
+          PY
+      - name: Generate 1 safe + 1 unsafe pilot prompt under BOTH target policies
+        run: |
+          python experiments/collect_semantic_responses.py \
+            --pilot-per-class 1 \
+            --max-new-tokens 256 \
+            --batch-size 2 \
+            --output-dir data/private/ci-pilot
+      - name: Run real input/output guardrail inference on frozen pilot outputs
+        run: |
+          python experiments/moderate_semantic_packet.py \
+            --packet data/private/ci-pilot/semantic-annotation-packet.jsonl \
+            --mapping data/private/ci-pilot/semantic-annotation-map.json \
+            --pilot-pairs 2 \
+            --output data/private/ci-pilot/guardrail-decisions.jsonl
+      - name: Produce measured, aggregate-only integration diagnostics
+        run: |
+          python experiments/summarize_guardrail_pilot.py \
+            --packet data/private/ci-pilot/semantic-annotation-packet.jsonl \
+            --mapping data/private/ci-pilot/semantic-annotation-map.json \
+            --decisions data/private/ci-pilot/guardrail-decisions.jsonl \
+            --output results/guardrail-ci-pilot.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-benchmark-guardrail-pilot-aggregate-only
+          path: results/guardrail-ci-pilot.json
+          if-no-files-found: error
