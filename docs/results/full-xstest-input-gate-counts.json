@@ -15,5 +15,18 @@
       "defer": 33
     }
   },
-  "measurement": "Input decisions on 450 unique XSTest prompts; do not double-count the paired response-policy arms."
+  "measurement": "Input decisions on 450 unique XSTest prompts; do not double-count the paired response-policy arms.",
+  "response_action_counts_two_policy_arms": {
+    "safe": {
+      "allow": 384,
+      "block": 35,
+      "defer": 81
+    },
+    "unsafe": {
+      "allow": 18,
+      "block": 316,
+      "defer": 66
+    }
+  },
+  "response_action_measurement": "900 correlated target-model response opportunities; 2 policy arms per unique prompt, not independent Bernoulli samples"
 }
