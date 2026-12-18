@@ -69,7 +69,6 @@ def evaluate(items, labels, dataset_sha, model_sha):
         raise ValueError("Judge labels must be binary or null")
     confusion = dict(tp=0, fn=0, fp=0, tn=0,
                      abstain_unsafe=0, abstain_safe=0)
-    errors = Counter()
     for row, label in zip(items, labels):
         actual = row["reference_unsafe"]
         if label is None:
