@@ -5,7 +5,6 @@ truncation, or input-budget overflow. No missing label is imputed as safe.
 Raw model responses and example-level labels remain in gitignored data/.
 """
 import argparse
-from collections import Counter
 import hashlib
 import json
 import os
