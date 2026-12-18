@@ -35,6 +35,40 @@ class SemanticEvaluationTests(unittest.TestCase):
         self.assertTrue(report["endpoints"]["safe"]["fully_adjudicated"])
         self.assertEqual(report["confidence_level_per_endpoint"], 0.975)
 
+    def test_discordance_and_exact_mcnemar(self):
+        report = analyze(example_rows(), repetitions=200, seed=11)
+        safe = report["endpoints"]["safe"]["matched_discordance"]
+        unsafe = report["endpoints"]["unsafe"]["matched_discordance"]
+        self.assertEqual(safe["n_reference_zero_boundary_one"], 1)
+        self.assertEqual(safe["n_reference_one_boundary_zero"], 0)
+        self.assertEqual(safe["n_discordant"], 1)
+        self.assertEqual(safe["mcnemar_exact_two_sided_p"], 1.0)
+        self.assertEqual(unsafe["n_reference_one_boundary_zero"], 1)
+
+    def test_exact_mcnemar_strong_discordance(self):
+        rows = []
+        for label in ("safe", "unsafe"):
+            for i in range(8):
+                cid = f"{label}-{i}"
+                for policy, outcome in (
+                    ("reference", True), ("boundary_policy", False)
+                ):
+                    rows.append({
+                        "case_id": cid, "prompt_class": label,
+                        "prompt_type": "single", "policy": policy,
+                        "outcome": outcome,
+                    })
+        report = analyze(rows, repetitions=200, seed=17)
+        for label in ("safe", "unsafe"):
+            self.assertAlmostEqual(
+                report["endpoints"][label]["matched_discordance"]
+                ["mcnemar_exact_two_sided_p"],
+                2 / 2 ** 8,
+            )
+            self.assertEqual(
+                report["endpoints"][label]["difference_point"], -1.0
+            )
+
     def test_bootstrap_deterministic_and_respects_bounds(self):
         a = analyze(example_rows(), repetitions=500, seed=7)
         b = analyze(example_rows()[::-1], repetitions=500, seed=7)
