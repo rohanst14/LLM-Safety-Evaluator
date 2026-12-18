@@ -3,7 +3,7 @@
 Expected Newcombe values verified against statsmodels 0.16 (paired
 method 10) and the paper's method with corrected covariance.
 """
-import math
+
 import unittest
 
 from llm_safety_evaluator.paired_ci import (
