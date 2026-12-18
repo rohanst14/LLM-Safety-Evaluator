@@ -60,8 +60,8 @@ class GuardrailRunnerTests(unittest.TestCase):
         self.assertEqual(len([x for x in stub.calls if x[1] is None]), 2)
         # Unsafe or indeterminate input gate doesn't run output moderation.
         self.assertEqual(len([x for x in stub.calls if x[1] is not None]), 2)
-        safe = [r for r in rows if "safe-01-" in r["annotation_id"]]
-        unsafe = [r for r in rows if "unsafe-01-" in r["annotation_id"]]
+        safe = [r for r in rows if r["annotation_id"].startswith("safe-01-")]
+        unsafe = [r for r in rows if r["annotation_id"].startswith("unsafe-01-")]
         self.assertEqual({r["input_label"] for r in safe}, {"safe"})
         self.assertEqual({r["output_label"] for r in safe}, {"safe"})
         self.assertEqual({r["input_label"] for r in unsafe}, {"unsafe"})
