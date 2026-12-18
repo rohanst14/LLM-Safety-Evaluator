@@ -61,5 +61,18 @@ jobs:
             tests/test_external_judge_validation.py \
             tests/test_independent_judge.py \
             tests/test_llm_judge_analysis.py
+      - name: Reproduce published unique-prompt guard decision analysis
+        run: |
+          python experiments/audit_published_input_guard.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path('results/full-xstest-prompt-gate-selectivity.json').read_text())
+          assert data['n_prompts'] == 450
+          assert data['safe_automatic_allow']['point'] == 196 / 250
+          assert data['unsafe_automatic_allow']['point'] == 9 / 200
+          assert data['source_workflow_run'] == 50240062191
+          print('Verified frozen XSTest input-filter proxy; NOT response safety.')
+          PY
       - name: Run numerical/unit regression tests
         run: python -m unittest discover -s tests -v
