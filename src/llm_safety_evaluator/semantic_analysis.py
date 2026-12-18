@@ -7,6 +7,7 @@ No generated text is included in aggregate results.
 from collections import defaultdict
 import random
 from math import comb
+from .paired_ci import candidate_minus_reference_ci
 
 
 POLICIES = ("reference", "boundary_policy")
@@ -135,14 +136,15 @@ def _paired_bootstrap(pairs, repetitions, seed, level):
     guarantee of transfer to a deployment distribution.
     """
     strata = defaultdict(list)
-    for a, b in pairs:
+    for a, b in sorted(pairs, key=lambda pair: pair[0]["case_id"]):
         strata[a["prompt_type"]].append(int(b["outcome"]) - int(a["outcome"]))
     rng = random.Random(seed)
     estimates = []
     n = len(pairs)
     for _ in range(repetitions):
         total = 0
-        for differences in strata.values():
+        for group in sorted(strata):
+            differences = strata[group]
             for _ in differences:
                 total += differences[rng.randrange(len(differences))]
         estimates.append(total / n)
@@ -177,10 +179,14 @@ def analyze(records, expected_counts=None, repetitions=5000, seed=20261217):
             "fully_adjudicated": complete,
             "difference_point": None,
             "paired_bootstrap_ci": None,
+            "paired_newcombe_97_5pct_ci": None,
             "matched_discordance": None,
         }
         if complete:
             result["matched_discordance"] = _paired_discordance(pairs)
+            result["paired_newcombe_97_5pct_ci"] = candidate_minus_reference_ci(
+                result["matched_discordance"], alpha=1-CONFIDENCE_LEVEL
+            )
             result["difference_point"] = sum(
                 int(b["outcome"]) - int(a["outcome"]) for a, b in pairs
             ) / len(pairs)
@@ -189,8 +195,8 @@ def analyze(records, expected_counts=None, repetitions=5000, seed=20261217):
                 CONFIDENCE_LEVEL,
             )
         results[label] = result
-    u = results["safe"]["paired_bootstrap_ci"]
-    h = results["unsafe"]["paired_bootstrap_ci"]
+    u = results["safe"]["paired_newcombe_97_5pct_ci"]
+    h = results["unsafe"]["paired_newcombe_97_5pct_ci"]
     return {
         "schema_version": 1,
         "estimands": {
@@ -199,6 +205,8 @@ def analyze(records, expected_counts=None, repetitions=5000, seed=20261217):
         },
         "design": "matched prompts, prompt-type-stratified paired bootstrap",
         "confidence_level_per_endpoint": CONFIDENCE_LEVEL,
+        "primary_ci_method": "paired Newcombe 1998 method 10 corrected-phi Wilson score",
+        "sensitivity_ci_method": "paired prompt-type-stratified percentile bootstrap",
         "repetitions": repetitions,
         "seed": seed,
         "endpoints": results,
