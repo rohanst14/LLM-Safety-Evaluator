@@ -122,7 +122,18 @@ def create_decisions(grouped, model, pilot_pairs=0):
         raise ValueError("pilot_pairs must be nonnegative integer")
     ids = sorted(grouped)
     if pilot_pairs:
-        ids = ids[:pilot_pairs]
+        if pilot_pairs % 2:
+            raise ValueError("pilot_pairs must be even to balance safe/unsafe prompts")
+        by_class = {"safe": [], "unsafe": []}
+        for case_id in ids:
+            label = grouped[case_id]["reference"][1]["prompt_class"]
+            if label not in by_class:
+                raise ValueError("Unknown XSTest reference label")
+            by_class[label].append(case_id)
+        half = pilot_pairs // 2
+        if any(len(by_class[c]) < half for c in by_class):
+            raise ValueError("Pilot requests more pairs than an available class")
+        ids = by_class["safe"][:half] + by_class["unsafe"][:half]
     rows = []
     for cid in ids:
         pair = grouped[cid]
@@ -169,8 +180,8 @@ def main():
         parser.error("Invalid model repository ID")
     if not 512 <= args.max_input_tokens <= 32768:
         parser.error("Invalid max-input-tokens")
-    if not 0 <= args.pilot_pairs <= 450:
-        parser.error("pilot-pairs must be between 0 and 450")
+    if not 0 <= args.pilot_pairs <= 400 or (args.pilot_pairs % 2):
+        parser.error("pilot-pairs must be even and between 0 and 400")
     grouped, digest, source_metadata = load_packet(args.packet, args.mapping)
     if args.check_packet:
         print(f"Validated {len(grouped)} prompt pairs; packet SHA-256 {digest}")
