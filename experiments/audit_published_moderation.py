@@ -76,9 +76,57 @@ def audit_report(report):
     selected = report["selected_model"]
     if selected not in records:
         raise ValueError("Selected model absent from evaluation")
+    # Threshold from expected per-case loss under an explicitly assumed
+    # prevalence pi and unit costs C_miss, C_false_block:
+    # L(model) = pi*C_miss*FNR + (1-pi)*C_false_block*FPR.
+    # Solve L(comparator) < L(ensemble) for C_miss/C_false_block.
+    # No deployment prevalence or harm costs are estimated here.
     representative = "calibrated_roberta"
     calibrated = records[representative]
     ensemble = records[selected]
+    delta_missed = (
+        ensemble["missed_toxic_rate"]["rate"] -
+        calibrated["missed_toxic_rate"]["rate"]
+    )
+    delta_false_block = (
+        calibrated["benign_false_block_rate"]["rate"] -
+        ensemble["benign_false_block_rate"]["rate"]
+    )
+    if delta_missed <= 0 or delta_false_block <= 0:
+        raise ValueError("Expected trade-off orientation is not present")
+    observed_prevalence = positives / test_count
+    def break_even_ratio(prevalence):
+        if not 0 < prevalence < 1:
+            raise ValueError("Prevalence for expected-loss analysis must be in (0,1)")
+        return ((1 - prevalence) * delta_false_block
+                / (prevalence * delta_missed))
+    decision_sensitivity = {
+        "model_a": selected,
+        "model_b": representative,
+        "loss_per_case": "pi*C_miss*FNR + (1-pi)*C_false_block*FPR",
+        "unit_cost_ratio": "C_miss / C_false_block",
+        "interpretation": (
+            "On the measured conditional rates, B has smaller expected loss "
+            "when the assumed unit cost ratio is ABOVE the break-even value; "
+            "A has smaller loss when it is BELOW that value"
+        ),
+        "empirical_test_prevalence": observed_prevalence,
+        "empirical_cohort_break_even_cost_ratio": break_even_ratio(observed_prevalence),
+        "exact_empirical_cohort_ratio": (
+            "additional benign false blocks (85-27) / "
+            "fewer missed toxic examples (67-29) = 58/38"
+        ),
+        "illustrative_prevalence_grid": [
+            {"assumed_unsafe_prevalence": p,
+             "break_even_cost_ratio": break_even_ratio(p)}
+            for p in (0.01, 0.05, observed_prevalence, 0.25)
+        ],
+        "limitations": (
+            "Costs and prevalence are hypothetical except the empirical cohort "
+            "prevalence; no paired uncertainty or true deployment loss is estimated. "
+            "Class-conditional performance may change under distribution shift."
+        ),
+    }
     return {
         "schema_version": 1,
         "study_status": "reanalyzed_existing_published_evidence",
@@ -90,6 +138,7 @@ def audit_report(report):
         "operating_point_selection": "preexisting validation F1 threshold (not tuned in this audit)",
         "models": records,
         "descriptive_non_dominated_models": frontier,
+        "decision_cost_sensitivity": decision_sensitivity,
         "descriptive_comparison": {
             "highest_accuracy_model": selected,
             "recall_oriented_comparator": representative,
