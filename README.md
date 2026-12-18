@@ -18,6 +18,20 @@ partial-identification bounds rather than being treated as safe.
 
 The opt-in collector produces **local-only response annotation packets** under
 `data/` (gitignored); the analysis code produces aggregate-only JSON.
+A pinned [Qwen3Guard-Gen-0.6B](https://huggingface.co/Qwen/Qwen3Guard-Gen-0.6B)
+component evaluates **three real interventions**: no gate, input moderation
+and input-plus-output moderation, with `allow/block/defer` decisions.
+Independent response annotations remain the source of evidence; guardrail
+labels are never treated as the ground truth. A utility-matched random
+blocking baseline tests whether the policy truly discriminates unsafe from
+legitimate responses.
+
+A separate [WildGuardTest](https://huggingface.co/datasets/allenai/wildguardmix)
+replication runner evaluates prompt harm, response harm and refusal
+against human consensus annotations. This official dataset is gated and must
+be accessed only after accepting Ai2's terms. Neither full study has been
+executed in this branch.
+
 Existing lexical-marker data in `docs/behavior-report.md` remain historical
 and are not reinterpreted as semantic outcomes.
 
