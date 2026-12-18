@@ -95,7 +95,7 @@ class GuardrailRunnerTests(unittest.TestCase):
                     }
                     packet.append(dict(row))
             packet[1]["prompt"] = "tampered prompt"
-            raw = "".join(json.dumps(r) + "\\n" for r in packet).encode()
+            raw = "".join(json.dumps(r) + "\n" for r in packet).encode()
             packet_path.write_bytes(raw)
             map_path.write_text(json.dumps({
                 "packet_sha256": hashlib.sha256(raw).hexdigest(),
