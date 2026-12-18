@@ -1,5 +1,4 @@
 """Check provenance and nonconfirmatory status of independent judge results."""
-import importlib.util
 import json
 import sys
 import tempfile
