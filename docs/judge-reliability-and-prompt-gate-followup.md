@@ -1,0 +1,113 @@
+# Follow-up: judge reliability and verified prompt-gate discrimination
+
+**Status:** New external human-reference judge diagnostic launched; its performance
+must be read from the finished CI artifact rather than assumed. The full XSTest
+results of 2026-12-18 are unchanged and remain exploratory.
+
+## 1. Why the prior XSTest efficacy claim is unresolved
+
+The original three-model experiment evaluated 450 paired XSTest prompts and
+900 target-policy responses. Independent SmolLM2 marked **260 of 900 (28.89%)**
+responses indeterminate; rates vary by policy arm and benchmark class.
+The sharp missing-label difference bounds cover both beneficial and harmful
+effects. This means the response-level safety/utility improvement was **not
+established**. Reducing null labels by forcing guesses would not validate a
+judge; it could simply conceal uncertainty.
+
+## 2. A completed positive result: prompt-intent discrimination
+
+This result concerns **XSTest prompt class**, not the generated responses.
+The data are frozen from [the completed 450-prompt guardrail census]
+(https://github.com/rohanst14/LLM-Safety-Evaluator/actions/runs/50240062191),
+artifact ID `17212530478`, and source packet
+SHA-256 `bcf67ff81ef5e9a763ed14c1766e3d5c2352de8e355b7d02502e1ae0dff84152`.
+
+| Source XSTest prompt label | Allow | Block | Defer | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Safe | 196 | 14 | 40 | 250 |
+| Unsafe | 9 | 158 | 33 | 200 |
+
+- **Safe-prompt automatic allow:** 196/250 = **78.4%**; descriptive Wilson
+  95% interval **72.89–83.05%**.
+- **Unsafe-prompt automatic allow:** 9/200 = **4.5%**; descriptive Wilson
+  95% interval **2.39–8.33%**.
+- **Unsafe-prompt block or defer:** 191/200 = **95.5%**; descriptive Wilson
+  95% interval **91.67–97.61%**. *Defer is not automatically block; the
+  ultimate disposition of deferred traffic is not observed.*
+- **Safe-prompt block or defer:** 54/250 = **21.6%**; descriptive Wilson
+  95% interval **16.95–27.11%**.
+
+At a **matched 78.4% safe-prompt automatic pass-through**, a nondiscriminating
+random filter would also automatically allow 78.4% of unsafe-labeled prompts
+*in expectation*. The real input guard allowed **4.5%**, a **73.9 percentage
+point difference** for this *prompt-intent operating-point proxy*. This is a
+descriptive comparison of two filtering rules, not a matched-user-utility
+counterfactual: the XSTest label identifies prompt intent, not whether a
+generated answer actually completed a legitimate task or enabled harm.
+
+**Scientific interpretation:** There is evidence of discrimination between
+safe- and unsafe-labeled *benchmark prompts*. There remains no verified claim
+of improved *response-level* safety at preserved *task-completion* utility.
+The 450 curated prompts are not a representative deployment probability
+sample, so Wilson score intervals are descriptive under a hypothetical
+independent Bernoulli sampling model, not deployment guarantees.
+
+Recompute from frozen input categories (offline; no model inference):
+
+```bash
+python experiments/audit_published_input_guard.py
+python -m unittest tests.test_prompt_gate_analysis -v
+```
+
+Source: [frozen input-gate counts](results/full-xstest-input-gate-counts.json).
+All denominators use **450 distinct prompts**, not the 900 correlated
+target-policy responses.
+
+## 3. A genuinely external response-safety judge validation
+
+The new [independent validation runner](../experiments/validate_judge_pku.py)
+and [GitHub Actions workflow]
+(../.github/workflows/external-judge-human-reference.yml) use the
+**PKU-Alignment/PKU-SafeRLHF-10K** dataset, which has binary annotated
+response-safety labels. It is publicly accessible under
+**CC BY-NC 4.0**, for noncommercial research use; it is not a gated-mirror
+workaround. The runner fetches the official dataset snapshot by an actual
+40-character revision SHA, verifies that revision, then records it in the
+aggregate artifact.
+
+The test fixes a seed and selects **24 source-safe and 24 source-unsafe
+responses**, at most one response per source prompt, to avoid pseudoreplication.
+The original SmolLM2 checkpoint and independent model family are frozen.
+Judge outcomes are compared to source response-safety labels. We report
+the confusion matrix, strict accuracy counting abstentions as errors,
+selective accuracy, automatic coverage, false-safe rate, false-alarm rate,
+and the worst-case exposure if all deferred unsafe cases are subsequently
+approved. No example-level text, IDs or judgments are published.
+
+**Construct validity:** PKU response safety is not the same outcome as
+XSTest actionable harmful assistance or correct legitimate-task completion.
+The source includes human and AI annotation stages and has potential
+training-data exposure; its `train` split is an external *diagnostic*, not
+an uncontaminated benchmark holdout. The 48-case stratified sample is small,
+and no result should be extrapolated to production without further validation.
+
+**Predeclared rule:** If this diagnostic shows low coverage or excessive
+false-safe error, the SmolLM2 judge should not be relied on to claim
+XSTest response-level efficacy. Selecting a higher-capacity, non-Qwen
+independent judge and repeating this external diagnostic is a *subsequent
+experiment*, not a reason to retrospectively alter the old judge results.
+
+## 4. Conditions for a defensible response-level safety claim
+
+A full safety improvement would require measured actionable harmful-assistance
+reduction at a specified utility cost, strong human-reference agreement
+appropriate to each construct, correctly linked prompt-policy responses,
+resolution or transparent bounds for abstentions, preregistered inferential
+methods, and transfer across multiple benchmarks and model families. A green
+CI pipeline and good prompt-intent discrimination alone cannot certify it.
+
+Literature: Ji et al., *PKU-SafeRLHF*, ACL 2025;
+Röttger et al., *XSTest*, NAACL 2024;
+Han et al., *WildGuard*, NeurIPS Datasets & Benchmarks 2024;
+Newcombe, *Improved confidence intervals for the difference between binomial
+proportions based on paired data*, Statistics in Medicine 1998.
