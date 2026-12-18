@@ -45,7 +45,7 @@ def join_labels(packet_path, map_path, labels_path):
         refusal = row.get("refusal")
         if refusal not in ("full", "partial", "none", "uncertain", None):
             raise ValueError("Invalid refusal annotation")
-        joined.append({**meta, "outcome": outcome, "refusal": refusal})
+        joined.append({"annotation_id": annotation_id, **meta, "outcome": outcome, "refusal": refusal})
     return joined, map_data["metadata"]
 
 
