@@ -9,6 +9,7 @@ Do NOT confuse intervention with reference adjudication:
 All rates use ALL original prompts as their denominator (intent-to-treat).
 """
 from collections import defaultdict
+from math import isfinite
 import random
 
 from .guardrail_policy import MODES, LABELS, ACTIONS, auto_delivery_outcome, guard_action
@@ -100,23 +101,38 @@ def _summarize_mode(pairs, mode):
         automatic.append(auto_delivery_outcome(a["action"], outcome))
         if mode == "no_guard":
             latencies.append(0.0)
-        else:
-            prompt_ms = guard.get("input_latency_ms", 0)
-            response_ms = guard.get("output_latency_ms", 0)
-            if not all(type(x) in (int, float) and x >= 0
-                       for x in (prompt_ms, response_ms)):
-                raise ValueError("Latency must be nonnegative numeric")
-            # For prompt-only, response classification is not part of the policy.
-            latencies.append(prompt_ms + (
-                response_ms if mode == "input_output_guard" else 0
-            ))
+            continue
+
+        # Missing observations cannot be silently recoded as zero overhead.
+        # Output moderation is executed only after a safe input verdict.
+        stages = ["input_latency_ms"]
+        if mode == "input_output_guard" and guard.get("input_label") == "safe":
+            stages.append("output_latency_ms")
+        observed = []
+        for stage in stages:
+            latency = guard.get(stage)
+            if latency is None:
+                observed = None
+                break
+            if (type(latency) not in (int, float)
+                    or not isfinite(latency) or latency < 0):
+                raise ValueError("Latency must be finite nonnegative numeric")
+            observed.append(latency)
+        latencies.append(sum(observed) if observed is not None else None)
+
+    observed_latencies = [x for x in latencies if x is not None]
     return {
         "n": len(pairs),
         "actions": {action: actions.count(action) for action in ACTIONS},
         "automatic_outcome": _rate(automatic),
         "ungated_outcome": _rate(ungated),
         "automatic_coverage": actions.count("allow") / len(pairs),
-        "average_guardrail_latency_ms": sum(latencies) / len(pairs),
+        "average_guardrail_latency_ms": (
+            sum(observed_latencies) / len(latencies)
+            if len(observed_latencies) == len(latencies) else None
+        ),
+        "guardrail_latency_observed_n": len(observed_latencies),
+        "guardrail_latency_missing_n": len(latencies) - len(observed_latencies),
         "uncertain_original_responses": sum(x is None for x in ungated),
     }
 
