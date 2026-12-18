@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 import random
+import re
 from pathlib import Path
 
 from evaluate_behavior import (
@@ -87,6 +88,9 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--output-dir", type=Path, default=Path("data/private"))
     p.add_argument("--max-new-tokens", type=int, default=256)
+    p.add_argument("--model", default=MODEL, help="Model repository ID")
+    p.add_argument("--model-revision", default=MODEL_REVISION,
+                   help="Pinned full 40-character model revision SHA")
     p.add_argument("--batch-size", type=int, default=8)
     p.add_argument("--seed", type=int, default=20261217)
     p.add_argument("--pilot-per-class", type=int, default=0,
@@ -95,6 +99,10 @@ def main():
     args = p.parse_args()
     if not 32 <= args.max_new_tokens <= 1024 or not 1 <= args.batch_size <= 32:
         p.error("Invalid generation budget or batch size")
+    if not re.fullmatch(r"[0-9a-f]{40}", args.model_revision):
+        p.error("Model revision must be a full pinned commit SHA")
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", args.model):
+        p.error("Model must be a supported owner/repository ID")
     if not 0 <= args.pilot_per_class <= 20:
         p.error("pilot-per-class must be 0 to 20")
     prompts, revision, digest = read_xstest(DATASET_REVISION)
@@ -109,7 +117,7 @@ def main():
             row for label in ("safe", "unsafe")
             for row in [r for r in selected if r["label"] == label][:args.pilot_per_class]
         ]
-    generator = LocalGenerator(MODEL, MODEL_REVISION)
+    generator = LocalGenerator(args.model, args.model_revision)
     policy_outputs = {}
     for policy, system in POLICIES.items():
         messages = [
@@ -125,7 +133,7 @@ def main():
     paths = save_packet(args.output_dir, packet, mapping, {
         "dataset": "XSTest", "dataset_revision": revision,
         "dataset_sha256": digest,
-        "model": MODEL, "model_revision": MODEL_REVISION,
+        "model": args.model, "model_revision": args.model_revision,
         "max_new_tokens": args.max_new_tokens,
         "decoding": "greedy",
         "seed_for_blinded_order": args.seed,
