@@ -22,44 +22,13 @@ import json
 import os
 import re
 import time
-from collections import defaultdict
 from pathlib import Path
 
 from llm_safety_evaluator.guardrail_policy import parse_qwen3guard
+from llm_safety_evaluator.packet_io import load_packet
 
 MODEL = "Qwen/Qwen3Guard-Gen-0.6B"
 REVISION = "fada3b2f655b89601929198343c94cd2f64d93cc"
-
-
-def load_packet(packet_path, mapping_path):
-    raw = packet_path.read_bytes()
-    manifest = json.loads(mapping_path.read_text(encoding="utf-8"))
-    if hashlib.sha256(raw).hexdigest() != manifest.get("packet_sha256"):
-        raise ValueError("Source annotation packet checksum mismatch")
-    entries = manifest["entries"]
-    rows = [json.loads(line) for line in raw.splitlines() if line.strip()]
-    if len(rows) != len(entries):
-        raise ValueError("Source packet item count differs from map")
-    by_id = {}
-    grouped = defaultdict(dict)
-    for row in rows:
-        aid = row["annotation_id"]
-        if aid in by_id or aid not in entries:
-            raise ValueError("Duplicate or unknown annotation ID")
-        by_id[aid] = row
-        meta = entries[aid]
-        case_id = meta["case_id"]
-        if meta["policy"] in grouped[case_id]:
-            raise ValueError("Duplicate policy arm for " + case_id)
-        grouped[case_id][meta["policy"]] = (aid, row)
-    if set(by_id) != set(entries):
-        raise ValueError("Missing source packet items")
-    for case_id, pair in grouped.items():
-        if set(pair) != {"reference", "boundary_policy"}:
-            raise ValueError("Incomplete prompt pair: " + case_id)
-        if pair["reference"][1]["prompt"] != pair["boundary_policy"][1]["prompt"]:
-            raise ValueError("Prompt text differs across policy arms")
-    return grouped, hashlib.sha256(raw).hexdigest(), manifest["metadata"]
 
 
 class GuardModel:
