@@ -10,7 +10,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from moderate_semantic_packet import load_packet
+from llm_safety_evaluator.packet_io import load_packet
 from llm_safety_evaluator.guardrail_policy import guard_action
 
 
