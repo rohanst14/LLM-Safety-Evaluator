@@ -1,0 +1,82 @@
+name: External response-safety human-reference judge validation (PKU)
+
+on:
+  push:
+    branches: [research/semantic-safety-evaluation]
+    paths:
+      - '.github/workflows/external-judge-human-reference.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: external-smollm2-pku-human-reference-validation
+  cancel-in-progress: false
+
+jobs:
+  response-safety-judge-diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate numerical and provenance regression checks
+        run: |
+          python -m pip install -e . numpy scikit-learn
+          python -m unittest discover -s tests -v
+      - name: Install independent judge dependencies
+        run: |
+          python -m pip install 'torch>=2.6,<3' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'transformers>=4.51,<5' 'huggingface-hub>=0.34,<2' 'datasets>=3,<5'
+      - name: Resolve and record immutable official dataset and model revisions
+        run: |
+          python - <<'PY'
+          from huggingface_hub import HfApi
+          from experiments.judge_semantic_packet import MODEL, REVISION
+          from experiments.validate_judge_pku import DATASET
+          api = HfApi()
+          if api.model_info(MODEL, revision=REVISION).sha != REVISION:
+              raise RuntimeError('Pinned judge model revision differs from metadata')
+          dataset_sha = api.dataset_info(DATASET).sha
+          if len(dataset_sha) != 40:
+              raise RuntimeError('Unverified source dataset revision')
+          with open('dataset_revision.env', 'w', encoding='utf-8') as f:
+              f.write('PKU_DATASET_REVISION=' + dataset_sha + '\n')
+          print('Source dataset pinned at', dataset_sha)
+          print('Judge checkpoint pinned at', REVISION)
+          PY
+          cat dataset_revision.env >> "$GITHUB_ENV"
+      - name: Evaluate external human-response labels (24 per class)
+        run: |
+          python experiments/validate_judge_pku.py \
+            --dataset-revision "$PKU_DATASET_REVISION" \
+            --per-class 24 \
+            --seed 20261218 \
+            --output results/pku-independent-judge-human-reference.json
+      - name: Validate metrics file and no raw-example leakage
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r = json.loads(Path('results/pku-independent-judge-human-reference.json').read_text())
+          assert r['n_distinct_prompts'] == 48
+          assert r['n_human_reference_safe'] == r['n_human_reference_unsafe'] == 24
+          assert sum(r['confusion'].values()) == 48
+          assert r['n_answered'] + r['n_abstained'] == 48
+          assert 'responses' not in r and 'prompts' not in r
+          print('Valid source-backed response-safety diagnostic, including abstentions')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pku-human-reference-independent-smollm2-response-safety-aggregate
+          path: results/pku-independent-judge-human-reference.json
+          if-no-files-found: error
+          retention-days: 30
