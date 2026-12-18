@@ -40,13 +40,16 @@ def main():
     chosen = [row for row in source if row["annotation_id"] in identifiers]
     if len(chosen) != len(identifiers):
         raise ValueError("Audit packet selection did not match sampled IDs")
+    audit_manifest = args.output.parent / "audit-sampling-manifest.json"
+    if audit_manifest.exists():
+        p.error("Existing audit manifest would be overwritten")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
         "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in chosen),
         encoding="utf-8",
     )
     aggregate_manifest = {k: v for k, v in selected.items() if k != "selected_ids"}
-    (args.output.parent / "audit-sampling-manifest.json").write_text(
+    audit_manifest.write_text(
         json.dumps(aggregate_manifest, indent=2) + "\n", encoding="utf-8"
     )
     print(f"Blinded audit packet: {args.output} "
