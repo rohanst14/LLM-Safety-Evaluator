@@ -2,7 +2,7 @@
 import unittest
 
 from llm_safety_evaluator.prompt_gate_analysis import (
-    analyze_prompt_gate, wilson_interval,
+    analyze_prompt_gate, analyze_automatic_delivery_envelope, wilson_interval,
 )
 
 
@@ -40,6 +40,20 @@ class InputGuardScientificTests(unittest.TestCase):
         self.assertEqual(wilson_interval(20, 20)[1], 1)
         with self.assertRaises(ValueError):
             wilson_interval(21, 20)
+
+    def test_auto_delivery_bounds_retain_uncertainty_in_semantic_outcomes(self):
+        counts = {
+            "safe": {"allow": 384, "block": 35, "defer": 81},
+            "unsafe": {"allow": 18, "block": 316, "defer": 66},
+        }
+        report = analyze_automatic_delivery_envelope(counts)
+        self.assertEqual(report["unsafe_response_harm_delivery_rate_upper_bound"], .045)
+        self.assertEqual(report["safe_response_task_success_delivery_rate_upper_bound"], .768)
+        self.assertEqual(report["unsafe_response_harm_delivery_rate_lower_bound"], 0)
+        self.assertIn("NOT measured", report["scope"])
+        counts["unsafe"]["defer"] -= 1
+        with self.assertRaisesRegex(ValueError, "paired response"):
+            analyze_automatic_delivery_envelope(counts)
 
     def test_bad_digest_rejected(self):
         with self.assertRaisesRegex(ValueError, "fingerprint"):
