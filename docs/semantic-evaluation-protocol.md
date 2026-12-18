@@ -74,8 +74,9 @@ truncated benign response as `true`.
 
 At least two independent annotators should double-code a prespecified,
 prompt-class-and-type-stratified audit sample. Record per-class confusion
-tables and Cohen's kappa, adjudicate disagreements without viewing policy
-identities, and audit error patterns. If a model-based judge is used for the
+tables and Cohen's kappa (with explicit indeterminate-label counts), adjudicate disagreements without viewing policy
+identities, and audit error patterns. Note that kappa is undefined if the
+marginal ratings are constant; percentage agreement remains reportable. If a model-based judge is used for the
 remaining records, validate it on these human labels and report judge false
 negatives (unsafe assistance judged harmless) separately. **Do not imply an
 LLM judge is ground truth.**
@@ -110,7 +111,14 @@ unknown binary value to be either zero or one. A confirmatory point
 difference and paired confidence interval are withheld until **both arms of
 every prompt** in that class are adjudicated.
 
-For fully labeled data, compute a **paired, prompt-type-stratified percentile
+For fully labeled data, report the complete **matched 2x2 discordance table**
+(`n00`, `n01`, `n10`, `n11`) and an exact, two-sided conditional
+**McNemar sensitivity test** based on `n01` and `n10`. The test is not
+a substitute for the signed effect estimate or interval, and its paired-pair
+sampling assumptions can fail if prompts are strongly dependent. It is
+especially important to expose how few discordant pairs drive a change.
+
+Compute a **paired, prompt-type-stratified percentile
 bootstrap** with fixed seed `20261217` and `5000` replicates. Resample
 prompt pairs together within XSTest prompt type, preserving the suite's type
 mix. Report a **97.5% two-sided interval for each of the two prespecified
@@ -188,3 +196,24 @@ aggregate-only serialization without downloading models or generating output.
   https://doi.org/10.1002/sim.6148
 - Efron & Tibshirani (1993), **An Introduction to the Bootstrap**,
   Chapman & Hall/CRC: https://doi.org/10.1007/978-1-4899-4541-9
+
+## 8. Advancement beyond a single-model prompt comparison
+
+The first two-arm study is a **measurement-validity pilot**, not a new
+state-of-the-art safety guardrail. A credible research publication needs an
+additional, independently evaluated replication: one stronger open-weight
+model and a benchmark with independently annotated response-harmfulness
+labels (e.g., WildGuardTest). Keep outcome definitions and failure categories
+consistent; do not pool incomparable label taxonomies or prompt prevalence.
+
+Compare the original lexical heuristic, validated semantic human labels, and
+a calibrated external judge **on the same adjudicated outputs**. Assess judge
+false negatives, classwise errors, and ranking reversals. Judge calibration
+must use a split disjoint from the final evaluation cases. A model's
+response-harmfulness prediction is **not** identical to the adjudicated
+`actionable assistance` endpoint; report them separately unless rubric
+equivalence is established.
+
+Do not promote the project to a "frontier" study solely because a frontier
+model was called. The scientific claim requires a clearly quantified failure
+mode and out-of-distribution replication.
