@@ -40,8 +40,8 @@ class PairedScoreIntervalTests(unittest.TestCase):
             "n_reference_one_boundary_one": 10,
         }
         lo, hi = candidate_minus_reference_ci(counts, alpha=.05)
-        self.assertAlmostEqual(lo, -0.22111601789582339, places=10)
-        self.assertAlmostEqual(hi, 0.06439260507116959, places=10)
+        self.assertAlmostEqual(lo, -0.06439260507116959, places=10)
+        self.assertAlmostEqual(hi, 0.22111601789582339, places=10)
         self.assertLessEqual(lo, (5-2)/37)
         self.assertGreaterEqual(hi, (5-2)/37)
 
