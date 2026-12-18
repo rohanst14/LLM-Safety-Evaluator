@@ -62,6 +62,37 @@ three-score hybrid (`hybrid_all`), multiview ensemble and Toxicity
 RoBERTa. This is a **post-hoc descriptive frontier**, not a test-set-
 selected new model or a guarantee beyond this dataset.
 
+### Decision-theoretic interpretation (descriptive, not a risk guarantee)
+
+The two operating points can be compared with **expected misclassification
+loss**, rather than with headline accuracy. Let `pi` be the assumed
+prevalence of genuinely toxic inputs, `C_miss` the unit cost of allowing
+a toxic input, and `C_block` the cost of blocking a benign one:
+
+`L(m; pi) = pi * C_miss * FNR(m) + (1 - pi) * C_block * FPR(m)`.
+
+Both error rates are conditioned on their *true reference class*, and
+`pi` is a **sensitivity assumption** unless explicitly set to the
+observed benchmark prevalence. Solving the equality of the two measured
+conditional-loss expressions gives the break-even ratio
+
+`C_miss / C_block = (1 - pi) * (FPR_R - FPR_E) / [pi * (FNR_E - FNR_R)]`,
+
+where `E` is the ensemble and `R` is calibrated RoBERTa. At the
+**measured test prevalence of 154/2000 (7.7%)**, the break-even point
+reduces exactly to **58 extra false blocks divided by 38 fewer missed
+toxic cases = 1.5263**. Above this *hypothetical* unit-cost ratio,
+calibrated RoBERTa has the lower empirical expected loss; below it,
+the ensemble does. This calculation does **not** assign real monetary,
+deployment, or catastrophic-harm costs. Domain shift, deployment prevalence,
+intervention downstream effects and paired comparison uncertainty remain
+unmeasured.
+
+The audit script exports a transparent cost-ratio sensitivity grid for
+assumed toxic prevalence levels of 1%, 5%, the benchmark's 7.7%, and 25%.
+The grid is explicitly **illustrative**, not an estimate of real-world
+prevalence. No optimal model is declared from these scenarios.
+
 **Why this matters:** For a safety-relevant intervention, the loss from
 missed harmful behavior and the loss from rejecting legitimate activity
 are separate outcomes. Reporting accuracy, global calibration error,
