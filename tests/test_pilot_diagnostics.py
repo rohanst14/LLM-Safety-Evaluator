@@ -2,7 +2,10 @@
 import json
 import unittest
 import tempfile
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path("experiments").resolve()))
 from importlib.util import spec_from_file_location, module_from_spec
 
 spec = spec_from_file_location(
