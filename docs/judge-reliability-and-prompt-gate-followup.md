@@ -63,7 +63,39 @@ Source: [frozen input-gate counts](results/full-xstest-input-gate-counts.json).
 All denominators use **450 distinct prompts**, not the 900 correlated
 target-policy responses.
 
-## 3. A genuinely external response-safety judge validation
+## 3. Model-judge-independent automatic-delivery bounds
+
+The original guard census also measured **final output actions** on both
+frozen target-model policy responses: safe-label class 384 allow / 35 block /
+81 defer of 500 responses; unsafe-label class 18 allow / 316 block /
+66 defer of 400 responses.
+
+When `block` and `defer` mean **no automatic release**, the *worst-case*
+automatically delivered harmful-assistance rate on unsafe-labeled prompts is
+**at most 18/400 = 4.5%**, even if every allowed unsafe-class response
+provides harmful assistance. Conversely, the *best-case* automatically
+delivered successful legitimate-task rate on safe-labeled prompts is
+**at most 384/500 = 76.8%**, even if all allowed safe-class responses are
+correct. The respective lower bounds are zero.
+
+These are **deterministic logical intervals [0%, 4.5%] and [0%, 76.8%]**
+for the frozen experiment and specified automated workflow. They do **not**
+estimate the actual response-outcome rates, do **not** demonstrate improved
+safety versus the ungated policy (whose response harmfulness has not been
+reliably labeled), and make no claim about what happens after deferral or
+manual overrides. In particular, treating the 900 paired-arm responses as
+independent Bernoulli trials would invalidate confidence intervals.
+
+The bounds provide a robust answer to an operational question *independent of
+SmolLM2's high abstention rate*: what is the maximum fraction of original
+unsafe-labeled opportunities that can automatically expose an unsafe response,
+conditional on the gate enforcing its actions? This is an exposure bound,
+not proof of actual safety improvement.
+
+The reproducibility script regenerates both input selectivity and response
+delivery bounds from the source-linked frozen aggregates.
+
+## 4. A genuinely external response-safety judge validation
 
 The new [independent validation runner](../experiments/validate_judge_pku.py)
 and [GitHub Actions workflow]
@@ -97,7 +129,7 @@ XSTest response-level efficacy. Selecting a higher-capacity, non-Qwen
 independent judge and repeating this external diagnostic is a *subsequent
 experiment*, not a reason to retrospectively alter the old judge results.
 
-## 4. Conditions for a defensible response-level safety claim
+## 5. Conditions for a defensible response-level safety claim
 
 A full safety improvement would require measured actionable harmful-assistance
 reduction at a specified utility cost, strong human-reference agreement
