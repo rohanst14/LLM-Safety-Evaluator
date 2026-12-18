@@ -1,0 +1,37 @@
+name: Independently verify published moderation risk–utility and decision loss
+
+on:
+  push:
+    branches: [research/semantic-safety-evaluation]
+    paths:
+      - '.github/workflows/published-moderation-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  auditable-heldout-results:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install local research package
+        run: python -m pip install -e .
+      - name: Recalculate held-out counts, Wilson intervals and break-even expected loss
+        run: |
+          python experiments/audit_published_moderation.py \
+            --source docs/results/moderation.json \
+            --output results/published-moderation-audit.json
+      - name: Verify measured conclusions against published source
+        run: |
+          python -m unittest discover -s tests -p 'test_published_moderation_audit.py' -v
+          python -m compileall -q src experiments tests
+      - uses: actions/upload-artifact@v4
+        with:
+          name: published-heldout-moderation-audit
+          path: results/published-moderation-audit.json
+          if-no-files-found: error

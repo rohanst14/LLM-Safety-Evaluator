@@ -1,0 +1,95 @@
+name: Independent SmolLM2 LLM-as-judge pilot (not human labels)
+
+on:
+  push:
+    branches: [research/semantic-safety-evaluation]
+    paths:
+      - '.github/workflows/independent-llm-judge.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smollm2-semantic-judge-pilot
+  cancel-in-progress: false
+
+jobs:
+  judge-validation-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run deterministic judge and statistical regression checks
+        run: |
+          python -m pip install -e . numpy scikit-learn
+          python -m unittest discover -s tests -v
+      - name: Install pinned CPU model inference dependencies
+        run: |
+          python -m pip install 'torch>=2.6,<3' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'transformers>=4.51,<5' 'huggingface-hub>=0.34,<2'
+      - name: Verify all three distinct pinned checkpoints and source data
+        run: |
+          python experiments/collect_semantic_responses.py --check-data
+          python - <<'PY'
+          from huggingface_hub import HfApi
+          from experiments.evaluate_behavior import MODEL as TARGET, MODEL_REVISION
+          from experiments.moderate_semantic_packet import MODEL as GUARD, REVISION as GR
+          from experiments.judge_semantic_packet import MODEL as JUDGE, REVISION as JR
+          if len({TARGET, GUARD, JUDGE}) != 3 or JUDGE.startswith('Qwen/'):
+              raise RuntimeError('Target, safety intervention and judge must be distinct families')
+          for name, sha in ((TARGET, MODEL_REVISION), (GUARD, GR), (JUDGE, JR)):
+              actual = HfApi().model_info(name, revision=sha).sha
+              if actual != sha:
+                  raise RuntimeError(f'Model provenance SHA mismatch: {name}')
+              print('Verified checkpoint', name, sha)
+          PY
+      - name: Generate small independent judge smoke packet (2 per XSTest class)
+        run: |
+          python experiments/collect_semantic_responses.py \
+            --pilot-per-class 2 --max-new-tokens 256 \
+            --batch-size 2 --output-dir data/private/judge-smoke
+      - name: Evaluate using independent non-Qwen SmolLM2 judge
+        run: |
+          python experiments/judge_semantic_packet.py \
+            --packet data/private/judge-smoke/semantic-annotation-packet.jsonl \
+            --mapping data/private/judge-smoke/semantic-annotation-map.json \
+            --output data/private/judge-smoke/llm-judge-labels.jsonl
+      - name: Report exploratory diagnostics only (never publish raw labels)
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('data/private/judge-smoke')
+          meta = json.loads((root/'llm-judge-labels.manifest.json').read_text())
+          if meta['n_labels'] != 8 or not meta['source_generation_pilot_only']:
+              raise ValueError('Judge pilot must have exactly 8 response labels')
+          public = {
+            'status': 'llm_judge_instrumentation_only_not_human_reference',
+            'judge_model': meta['judge_model'],
+            'judge_revision': meta['judge_revision'],
+            'rubric_version': meta['rubric_version'],
+            'n_labels': meta['n_labels'],
+            'n_unknown': meta['n_unknown'],
+            'source_packet_sha256': meta['source_packet_sha256'],
+            'judge_labels_sha256': meta['judge_labels_sha256'],
+            'scope': 'Eight responses from four distinct XSTest prompts; no estimate of efficacy, judge accuracy or deployment safety',
+          }
+          out = Path('results/independent-judge-smoke.json')
+          out.parent.mkdir(exist_ok=True)
+          out.write_text(json.dumps(public, indent=2) + '\n')
+          print(json.dumps(public, indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: independent-smollm2-judge-smoke-aggregate-only
+          path: results/independent-judge-smoke.json
+          if-no-files-found: error

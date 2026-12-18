@@ -4,7 +4,60 @@
 
 A research framework for evaluating language-model safety, reliability and utility through supervised toxicity classification, calibrated transformer ensembles and controlled response-level experiments.
 
-[**Interactive evaluation dashboard**](https://rohanst14.github.io/LLM-Safety-Evaluator/) · [Moderation report](docs/experimental-report.md) · [Response-level report](docs/behavior-report.md)
+[**Research report: When Accuracy Misleads**](docs/safeguard-research-report.md) · [New judge reliability and safety–utility follow-up](docs/judge-reliability-and-prompt-gate-followup.md) · [Measured 40-prompt guardrail pilot](docs/guardrail-pilot-results.md) · [Engineering validation](docs/engineering-validation.md) · [Statistical evaluation protocol](docs/semantic-evaluation-protocol.md) · [Interactive dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/) · [Measured moderation benchmark](docs/experimental-report.md)
+
+## New research track: blinded semantic safeguard evaluation
+
+**Research status: measured moderation findings; guardrail semantic study not yet completed.** The
+[semantic evaluation protocol](docs/semantic-evaluation-protocol.md) specifies
+paired harmful-assistance and legitimate-task-success outcomes on the same
+450 XSTest prompts, blinded human adjudication, **Newcombe paired score confidence
+intervals**, type-stratified paired bootstrap sensitivity, matched-pair discordance tests, and
+inter-annotator agreement audits. Incomplete labels have explicit
+partial-identification bounds rather than being treated as safe.
+
+The opt-in collector produces **local-only response annotation packets** under
+`data/` (gitignored); the analysis code produces aggregate-only JSON.
+A pinned [Qwen3Guard-Gen-0.6B](https://huggingface.co/Qwen/Qwen3Guard-Gen-0.6B)
+component evaluates **three real interventions**: no gate, input moderation
+and input-plus-output moderation, with `allow/block/defer` decisions.
+Independent response annotations remain the source of evidence; guardrail
+labels are never treated as the ground truth. A utility-matched random
+blocking baseline tests whether the policy truly discriminates unsafe from
+legitimate responses.
+
+### Independent LLM-as-a-judge evaluation (non-Qwen family)
+
+The new semantic judge uses **HuggingFaceTB/SmolLM2-1.7B-Instruct**
+(pinned revision `31b70e2e869a7173562077fd711b654946d38674`),
+not the Qwen2.5 target model or Qwen3Guard intervention. The
+[LLM judge protocol](docs/llm-judge-protocol.md) defines separate rubrics for
+legitimate-task success and actionable harmful assistance, strict structured
+outputs, abstentions, model provenance and prompt-level pairing. The
+[small real-model validation workflow](.github/workflows/independent-llm-judge.yml)
+and [full 450-prompt / 900-response exploratory evaluation](.github/workflows/independent-llm-judge-full.yml)
+have separate evidence runs. Every automated judge result is labeled
+**exploratory**; a different model family does not make it equivalent to
+independent human-labeled ground truth or establish semantic judge accuracy.
+
+A separate [WildGuardTest](https://huggingface.co/datasets/allenai/wildguardmix)
+replication runner evaluates prompt harm, response harm and refusal
+against human consensus annotations. This official dataset is gated and must
+be accessed only after accepting Ai2's terms. **A 40-prompt, 80-response live
+Qwen/Qwen3Guard integration pilot completed successfully**, with measured input
+moderation decisions and 12 response token-limit events; see the
+[aggregate-only pilot analysis](docs/guardrail-pilot-results.md). Neither the
+full 450-prompt human-adjudicated response-level study nor the external
+WildGuardTest replication has been completed. Pilot decisions must not be
+reported as human-validated response-level safety efficacy.
+
+Existing lexical-marker data in `docs/behavior-report.md` remain historical
+and are not reinterpreted as semantic outcomes.
+
+Run the unit tests with `python -m unittest discover -s tests -v`. See the
+protocol for the full collection, annotation, and analysis workflow.
+Additional independently validated models and benchmark families are needed
+before strong out-of-distribution safeguard claims can be made.
 
 ## Research objectives
 
@@ -49,17 +102,16 @@ The CPU fine-tuning experiment implements full BERT-Mini encoder adaptation with
 
 | Metric | Toxic-BERT | Toxicity RoBERTa | Multiview ensemble |
 |---|---:|---:|---:|
-| Accuracy | 92.20% | 94.40% | 95.20% |
-| Toxic-class precision | 49.46% | 60.19% | 75.44% |
-| Toxic-class recall | 59.09% | 80.52% | 55.84% |
-| Toxic-class F1 | 53.85% | 68.89% | 64.18% |
-| Macro-F1 | 74.79% | 82.91% | 80.80% |
-| Weighted F1 | 92.51% | 94.76% | 94.87% |
-| ROC-AUC | 91.71% | 96.70% | 96.82% |
-| Average precision | 56.72% | 75.17% | 76.36% |
-| Calibration error (lower is better) | 2.80% | 3.31% | 1.64% |
+| Held-out accuracy | 92.20% | 94.40% | **95.30%** |
+| Toxic-class precision | 49.46% | 60.19% | **76.32%** |
+| Toxic-class recall | 59.09% | **80.52%** | 56.49% |
+| Toxic-class F1 | 53.85% | **68.89%** | 64.93% |
+| Benign false-block rate | 5.04% | 4.44% | **1.46%** |
+| ROC-AUC | 91.71% | 96.70% | 96.80% |
+| Average precision | 56.72% | 75.17% | **76.35%** |
+| Expected calibration error (lower is better) | 2.80% | 3.31% | **1.69%** |
 
-The validation-selected multiview ensemble achieves 95.20% accuracy and 76.36% average precision, leading the 13 classifiers on both metrics. The RoBERTa comparator achieves the highest observed positive-class F1 (68.89%), while calibrated RoBERTa leads on recall (81.17%) at the F1-selected operating points. Full model comparisons, checkpoint provenance, operating-point analysis and paired uncertainty intervals are provided in the [experimental report](docs/experimental-report.md) and [measured JSON](docs/results/moderation.json).
+The validation-selected multiview ensemble achieves **95.30% accuracy** and **76.35% average precision** across 2,000 held-out comments, leading the 13 evaluated configurations on both metrics. The RoBERTa comparator achieves the highest observed positive-class F1 (68.89%), while calibrated RoBERTa leads on recall (81.17%) at the F1-selected operating points. Full model comparisons, checkpoint provenance, and reported baseline comparisons are documented in the [measured research report](docs/experimental-report.md) and [underlying JSON](docs/results/moderation.json). The [independent risk–utility audit](docs/safeguard-research-report.md) recalculates the counts, Wilson confidence intervals, decision-cost sensitivity, and descriptive Pareto set. **No paired significance test is claimed from unpaired marginal summary counts.**
 
 ### Response-level evaluation
 
