@@ -1,4 +1,5 @@
 name: Safeguard empirical interface pilot (public XSTest only)
+# v2: preflight checks green; paired packet reader is now in the core package.
 
 on:
   push:
