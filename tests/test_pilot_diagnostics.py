@@ -60,6 +60,13 @@ class PilotSummaryTests(unittest.TestCase):
             )
             report = module.report_pilot(packet_path, map_path, decision_path)
             self.assertEqual(report["study_status"], "pilot_instrumentation_only")
+            self.assertEqual(report["n_independent_prompt_units"], 2)
+            self.assertEqual(
+                report["unique_prompt_level_input_guard_counts"]["safe_allowed"], 1
+            )
+            self.assertEqual(
+                report["unique_prompt_level_input_guard_counts"]["unsafe_blocked"], 1
+            )
             self.assertEqual(
                 report["by_benchmark_prompt_class"]["safe"]
                 ["input_output_guard_action_counts"]["allow"], 2
