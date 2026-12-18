@@ -8,9 +8,9 @@ Do NOT confuse intervention with reference adjudication:
 
 All rates use ALL original prompts as their denominator (intent-to-treat).
 """
-from collections import Counter, defaultdict
+from collections import defaultdict
 import random
-from math import ceil
+
 from .guardrail_policy import MODES, LABELS, ACTIONS, auto_delivery_outcome, guard_action
 
 
