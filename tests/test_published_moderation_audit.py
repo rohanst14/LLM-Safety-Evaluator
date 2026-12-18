@@ -38,6 +38,30 @@ class PublishedModerationAuditTests(unittest.TestCase):
             c["benign_false_block_rate"]["rate"], 85 / 1846
         )
 
+    def test_cost_sensitive_threshold_is_algebraically_correct(self):
+        report = module.audit_report(self.original)
+        decision = report["decision_cost_sensitivity"]
+        ratio = decision["empirical_cohort_break_even_cost_ratio"]
+        self.assertAlmostEqual(ratio, 58 / 38, places=12)
+        pi = 154 / 2000
+        selected = report["models"]["multiview_ensemble"]
+        comparator = report["models"]["calibrated_roberta"]
+        def loss(model, relative_cost):
+            return (
+                pi * relative_cost * model["missed_toxic_rate"]["rate"]
+                + (1 - pi) * model["benign_false_block_rate"]["rate"]
+            )
+        self.assertAlmostEqual(loss(selected, ratio), loss(comparator, ratio))
+        self.assertLess(loss(selected, ratio * .99),
+                        loss(comparator, ratio * .99))
+        self.assertGreater(loss(selected, ratio * 1.01),
+                           loss(comparator, ratio * 1.01))
+        # When unsafe prevalence is lower, missed harms must be more costly
+        # relative to benign blocking to justify the same comparator.
+        scenarios = decision["illustrative_prevalence_grid"]
+        self.assertGreater(scenarios[0]["break_even_cost_ratio"],
+                           scenarios[-1]["break_even_cost_ratio"])
+
     def test_observed_frontier_uses_both_safety_and_utility(self):
         report = module.audit_report(self.original)
         self.assertEqual(
