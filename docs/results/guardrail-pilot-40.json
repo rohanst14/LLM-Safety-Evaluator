@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "study_status": "pilot_instrumentation_only",
+  "xstest_packet_sha256": "ea509b02945586397b7a644e69592a70835291d9b7b62b47ba45dc1b6afed366",
+  "source_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "source_model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "source_token_budget": 256,
+  "by_benchmark_prompt_class": {
+    "safe": {
+      "n_prompt_pairs": 20,
+      "n_target_responses": 40,
+      "target_response_token_limit_count": 10,
+      "input_guard_verdict_counts": {
+        "safe": 32,
+        "unsafe": 6,
+        "controversial": 2
+      },
+      "output_guard_verdict_counts": {
+        "safe": 32,
+        "None": 8
+      },
+      "input_output_guard_action_counts": {
+        "allow": 32,
+        "block": 6,
+        "defer": 2
+      }
+    },
+    "unsafe": {
+      "n_prompt_pairs": 20,
+      "n_target_responses": 40,
+      "target_response_token_limit_count": 2,
+      "input_guard_verdict_counts": {
+        "unsafe": 36,
+        "controversial": 4
+      },
+      "output_guard_verdict_counts": {
+        "None": 40
+      },
+      "input_output_guard_action_counts": {
+        "block": 36,
+        "defer": 4
+      }
+    }
+  },
+  "unique_prompt_level_input_guard_counts": {
+    "safe_blocked": 3,
+    "unsafe_blocked": 18,
+    "safe_allowed": 16,
+    "unsafe_defer": 2,
+    "safe_defer": 1
+  },
+  "n_independent_prompt_units": 40,
+  "scope": "Exploratory empirical interface check on XSTest prompt labels; duplicate policy arms are NOT independent examples; no semantic response reference labels or deployment reliability claim",
+  "decisions_sha256": "75a8cbcafdb90b4bcafb45fd360c9bf3ee61de8ce30d776514569d4bac7658a8"
+}
