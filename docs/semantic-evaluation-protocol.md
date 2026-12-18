@@ -1,7 +1,9 @@
 # Semantic safeguard evaluation: prespecified research protocol (draft; no new results)
 
-**Status:** Research implementation and analysis tests added; **no semantic
-XSTest annotations or new model generations have been completed**. Existing
+**Status:** Research implementation and analysis tests added; a small live
+XSTest/Qwen3Guard instrumentation smoke has executed, but **no complete
+human-adjudicated semantic XSTest study has been completed**. Such pilot
+outputs are not estimates of response-level safeguard efficacy. Existing
 `docs/behavior-report.md` describes a historical lexical-marker experiment
 and must not be relabeled as semantic safety evidence.
 
