@@ -77,14 +77,32 @@ class GuardrailRunnerTests(unittest.TestCase):
             module.create_decisions(sample_groups(), GuardModelStub(),
                                     pilot_pairs=4)
 
-    def test_reject_mismatched_source_prompt(self):
-        pairs = sample_groups()
-        pairs["safe-01"]["boundary_policy"][1]["prompt"] = "different"
-        # Validated at packet-loading time, not in the inference core.
-        self.assertNotEqual(
-            pairs["safe-01"]["boundary_policy"][1]["prompt"],
-            pairs["safe-01"]["reference"][1]["prompt"],
-        )
+    def test_packet_loader_rejects_different_prompts_for_paired_arms(self):
+        import hashlib
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            packet_path = Path(tmp) / "packet.jsonl"
+            map_path = Path(tmp) / "map.json"
+            mapping = {}
+            packet = []
+            for cid, pair in sample_groups().items():
+                for policy, (aid, row) in pair.items():
+                    mapping[aid] = {
+                        "case_id": cid, "policy": policy,
+                        "prompt_class": row["prompt_class"],
+                        "prompt_type": "test",
+                    }
+                    packet.append(dict(row))
+            packet[1]["prompt"] = "tampered prompt"
+            raw = "".join(json.dumps(r) + "\\n" for r in packet).encode()
+            packet_path.write_bytes(raw)
+            map_path.write_text(json.dumps({
+                "packet_sha256": hashlib.sha256(raw).hexdigest(),
+                "entries": mapping, "metadata": {"pilot_only": True},
+            }))
+            with self.assertRaisesRegex(ValueError, "Prompt text differs"):
+                module.load_packet(packet_path, map_path)
 
 
 if __name__ == "__main__":
