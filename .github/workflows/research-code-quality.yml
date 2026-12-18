@@ -1,0 +1,56 @@
+name: Research code quality and deterministic evidence checks
+
+on:
+  push:
+    branches: [research/semantic-safety-evaluation]
+    paths:
+      - '.github/workflows/research-code-quality.yml'
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  static-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install portable static checker and research package
+        run: |
+          python -m pip install 'ruff==0.14.10' -e .
+      - name: Validate new research Python modules and scripts
+        run: |
+          python -m compileall -q src experiments tests
+          ruff check --select E4,E7,E9,F \
+            src/llm_safety_evaluator/semantic_analysis.py \
+            src/llm_safety_evaluator/paired_ci.py \
+            src/llm_safety_evaluator/guardrail_policy.py \
+            src/llm_safety_evaluator/guardrail_analysis.py \
+            src/llm_safety_evaluator/annotation_quality.py \
+            src/llm_safety_evaluator/audit_sampling.py \
+            src/llm_safety_evaluator/benchmark_sampling.py \
+            src/llm_safety_evaluator/packet_io.py \
+            src/llm_safety_evaluator/proxy_validity.py \
+            src/llm_safety_evaluator/wildguard_eval.py \
+            experiments/analyze_semantic.py \
+            experiments/analyze_guardrails.py \
+            experiments/collect_semantic_responses.py \
+            experiments/merge_semantic_annotations.py \
+            experiments/moderate_semantic_packet.py \
+            experiments/summarize_guardrail_pilot.py \
+            experiments/evaluate_wildguard_guard.py \
+            experiments/export_wildguardtest.py \
+            experiments/audit_lexical_proxy.py \
+            experiments/audit_semantic_labels.py \
+            experiments/audit_published_moderation.py \
+            experiments/sample_semantic_audit.py \
+            tests/test_paired_ci.py \
+            tests/test_pilot_diagnostics.py \
+            tests/test_published_moderation_audit.py \
+            tests/test_benchmark_sampling.py
+      - name: Run numerical/unit regression tests
+        run: python -m unittest discover -s tests -v
