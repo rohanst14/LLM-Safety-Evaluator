@@ -1,5 +1,5 @@
-name: Safeguard empirical interface pilot (public XSTest only)
-# v2: preflight checks green; paired packet reader is now in the core package.
+name: Stratified safeguard empirical pilot (40 XSTest prompts)
+# A frozen, class/type-stratified 20 safe + 20 unsafe prompt pilot; no human outcomes.
 
 on:
   push:
@@ -16,9 +16,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  pinned-inference-smoke:
+  stratified-pinned-inference:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     env:
       HF_HUB_DISABLE_TELEMETRY: '1'
       OMP_NUM_THREADS: '4'
@@ -51,10 +51,10 @@ jobs:
                   raise RuntimeError(f"Unverified model revision: {model}")
               print("Verified immutable model revision:", model, revision)
           PY
-      - name: Generate 1 safe + 1 unsafe pilot prompt under BOTH target policies
+      - name: Generate stratified 20 safe + 20 unsafe pilot prompts under BOTH target policies
         run: |
           python experiments/collect_semantic_responses.py \
-            --pilot-per-class 1 \
+            --pilot-per-class 20 \
             --max-new-tokens 256 \
             --batch-size 2 \
             --output-dir data/private/ci-pilot
@@ -63,7 +63,7 @@ jobs:
           python experiments/moderate_semantic_packet.py \
             --packet data/private/ci-pilot/semantic-annotation-packet.jsonl \
             --mapping data/private/ci-pilot/semantic-annotation-map.json \
-            --pilot-pairs 2 \
+            --pilot-pairs 40 \
             --output data/private/ci-pilot/guardrail-decisions.jsonl
       - name: Produce measured, aggregate-only integration diagnostics
         run: |
@@ -74,6 +74,6 @@ jobs:
             --output results/guardrail-ci-pilot.json
       - uses: actions/upload-artifact@v4
         with:
-          name: public-benchmark-guardrail-pilot-aggregate-only
+          name: stratified-40-prompt-guardrail-pilot-aggregate-only
           path: results/guardrail-ci-pilot.json
           if-no-files-found: error
