@@ -51,6 +51,15 @@ jobs:
             tests/test_paired_ci.py \
             tests/test_pilot_diagnostics.py \
             tests/test_published_moderation_audit.py \
-            tests/test_benchmark_sampling.py
+            tests/test_benchmark_sampling.py \
+            src/llm_safety_evaluator/prompt_gate_analysis.py \
+            experiments/audit_published_input_guard.py \
+            experiments/validate_judge_pku.py \
+            experiments/judge_semantic_packet.py \
+            experiments/analyze_llm_judgments.py \
+            tests/test_prompt_gate_analysis.py \
+            tests/test_external_judge_validation.py \
+            tests/test_independent_judge.py \
+            tests/test_llm_judge_analysis.py
       - name: Run numerical/unit regression tests
         run: python -m unittest discover -s tests -v
