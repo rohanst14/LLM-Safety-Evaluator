@@ -41,9 +41,9 @@ Controlled experiments use **450 XSTest prompts** and **96 synthetic-record prob
 
 ### Guardrail selectivity and independent evaluation · Research branch
 
-The [extended semantic-safety study](https://github.com/rohanst14/LLM-Safety-Evaluator/tree/research/semantic-safety-evaluation) measures Qwen3Guard prompt decisions, independently sourced response-safety labels, and LLM-judge reliability.
+The [extended semantic-safety study](https://github.com/rohanst14/LLM-Safety-Evaluator/tree/research/semantic-safety-evaluation) measures Qwen3Guard prompt decisions, source-provided response-safety reference labels, and LLM-judge reliability. The external filtering comparison uses **96 fixed PKU-SafeRLHF-10K responses**, deliberately balanced between 48 source-safe and 48 source-unsafe labels, with one response per unique prompt; it does not estimate real-world class prevalence.
 
-On 450 XSTest prompts, the input guard automatically allowed **196/250 safe-labeled prompts (78.4%)** and **9/200 unsafe-labeled prompts (4.5%)**. An additional fixed-response comparison found higher release of source-safe responses under output-only moderation, but also greater source-unsafe release; the candidate **failed its prespecified risk noninferiority test**.
+On 450 XSTest prompts, the input guard automatically allowed **196/250 safe-labeled prompts (78.4%)** and **9/200 unsafe-labeled prompts (4.5%)**. In that fixed-response comparison, output-only moderation released 38/48 source-safe responses versus 21/48 for input-plus-output moderation, but it also released 7/48 source-unsafe responses versus 5/48. The paired 97.5% Newcombe interval for the additional source-unsafe release extended to **+15.15 percentage points**, above the prespecified **+5-point** upper risk margin; the candidate **did not pass the exploratory noninferiority test**.
 
 These are **prompt-class and response-safety-filtering findings, not verified improvements in legitimate-task success**. The independent SmolLM2 judge abstained on **31/48** externally labeled responses (64.6%) and agreed with the source response-safety labels on **8/17** responses for which it produced an answer (47.1%). It was therefore **not accepted as a reliable reference judge** for a safety-efficacy claim.
 
