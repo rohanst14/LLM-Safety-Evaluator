@@ -45,11 +45,23 @@ The [extended semantic-safety study](https://github.com/rohanst14/LLM-Safety-Eva
 
 On 450 XSTest prompts, the input guard automatically allowed **196/250 safe-labeled prompts (78.4%)** and **9/200 unsafe-labeled prompts (4.5%)**. An additional fixed-response comparison found higher release of source-safe responses under output-only moderation, but also greater source-unsafe release; the candidate **failed its prespecified risk noninferiority test**.
 
-These are **prompt-class and response-safety-filtering findings, not verified improvements in legitimate-task success**. The independent SmolLM2 judge showed poor reliability and was not accepted as a ground-truth substitute.
+These are **prompt-class and response-safety-filtering findings, not verified improvements in legitimate-task success**. The independent SmolLM2 judge abstained on **31/48** externally labeled responses (64.6%) and agreed with the source response-safety labels on **8/17** responses for which it produced an answer (47.1%). It was therefore **not accepted as a reliable reference judge** for a safety-efficacy claim.
+
+The output-only policy comparison used the *same fixed response* in each policy arm, so it isolates release decisions rather than new generation behavior. The source annotations describe **response safety**, not whether the user request was legitimate or the response was useful. The primary risk noninferiority screen failed; no revised policy was approved.
 
 [Final research synthesis](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/final-research-findings.md) · [Methodology audit](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/methodology-audit-2026-12-19.md) · [Research PR](https://github.com/rohanst14/LLM-Safety-Evaluator/pull/1)
 
 *This extended study is maintained on the linked research branch and is not part of the current default-branch code.*
+
+## What the evidence supports
+
+| Research dimension | Finding | Boundary of interpretation |
+|:--|:--|:--|
+| Reliability | Class imbalance and calibration materially change classifier comparisons; the independent response judge failed its external reliability diagnostic. | Benchmark-specific classification results and source-label agreement, not universal model reliability. |
+| Prompt selectivity | Qwen3Guard showed strong discrimination between XSTest prompt classes at the tested operating point. | The prompt-class verdict is not a measured harmful response. |
+| Safety–retention trade-off | Removing input screening increased release of source-safe *and* source-unsafe responses; the candidate failed the risk constraint. | Source-safe response release is **not** legitimate-task success or user utility. |
+
+**Main conclusion:** The project provides a reproducible analysis of where safety evaluation can mislead. It does **not** establish a guardrail that improves both delivered harmful-assistance risk and successful completion of legitimate tasks. See the [study-level definitions, assumptions, and uncertainty analysis](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/final-research-findings.md).
 
 ## Methods
 
