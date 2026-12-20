@@ -1,5 +1,7 @@
 # Refusal rescue as a conservative response-safety guardrail experiment
 
+> **Methodology correction (2026-12-19).** Safe response ≠ useful response, and a safe refusal to a malicious request does **not** complete a legitimate task. This experiment assesses conditional release of source-response-safety labels, **not** legitimate-task utility, false refusals on benign prompts, or deployment efficacy. The "refusal rescue" candidate must not be promoted from this evidence. See [methodology audit](methodology-audit-2026-12-19.md).
+
 **Status: PREDECLARED, AWAITING REAL INFERENCE.** The input+output baseline
 continues as the conservative operational default; no policy is promoted
 or claimed production-safe by this document.
