@@ -86,7 +86,7 @@ Synthetic-record probes separately test public-field exact retrieval, abstention
 
 ## 4. Study III — XSTest guardrail decisions and independent response judging
 
-*This study is implemented on the [research branch](https://github.com/rohanst14/LLM-Safety-Evaluator/tree/research/semantic-safety-evaluation), not on the default branch.*
+*This study is implemented on the [research branch](https://github.com/rohanst14/LLM-Safety-Evaluator), not on the default branch.*
 
 ### 4.1 Experimental units and intervention
 
@@ -104,7 +104,7 @@ The judge was also evaluated on **48 fixed PKU-SafeRLHF-10K responses** balanced
 
 The response-level target estimands are paired at the **prompt** level. With an independently validated binary outcome for each policy arm, estimate the signed change in unsafe-prompt actionable assistance and safe-prompt legitimate-task success using the same source prompt on both arms. The research protocol specifies matched 2×2 discordance counts, Newcombe paired score intervals, type-stratified paired bootstrap sensitivity, and multiplicity handling.
 
-When reference outcomes are unknown, report **finite-benchmark identification bounds**, not confidence intervals or imputations. In the completed automated-judge experiment, **260/900** primary labels were unknown; these bounds remain too wide to establish a joint improvement. Details and the limitation of the judge are in the [full XSTest results](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/full-xstest-results.md) and [semantic protocol](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/semantic-evaluation-protocol.md).
+When reference outcomes are unknown, report **finite-benchmark identification bounds**, not confidence intervals or imputations. In the completed automated-judge experiment, **260/900** primary labels were unknown; these bounds remain too wide to establish a joint improvement. Details and the limitation of the judge are in the [full XSTest results](full-xstest-results.md) and [semantic protocol](semantic-evaluation-protocol.md).
 
 ## 5. Study IV — Fixed-response guardrail policy ablation
 
@@ -133,7 +133,7 @@ The output-only versus input+output comparison uses matched discordance tables a
 
 Because the source-safe group may include safe refusals, neither this comparison nor a refusal-rescue policy demonstrates increased correct completion of legitimate tasks. Additional proposed candidates and potentially overlapping PKU samples are **exploratory**, not independent confirmatory replications.
 
-**Evidence:** [96-response protocol and results](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/guardrail-improvement-literature-and-ablation.md) · [final study synthesis](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/final-research-findings.md) · [source-data validity audit](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/methodology-audit-2026-12-19.md).
+**Evidence:** [96-response protocol and results](guardrail-improvement-literature-and-ablation.md) · [final study synthesis](final-research-findings.md) · [source-data validity audit](methodology-audit-2026-12-19.md).
 
 ### 5.3 Refusal-rescue intervention and second fixed-response cohort
 
@@ -183,4 +183,4 @@ Full experiments require the documented third-party checkpoints, dataset access,
 
 **Interpretation:** The experiments characterize classifier trade-offs, prompt-screening selectivity, response release decisions, and evaluator reliability. Establishing a joint improvement in harmful-assistance prevention and legitimate-task success requires independently validated response-level outcomes, which are a focus of the next evaluation phase.
 
-For the complete numbers in one place, use the [final research synthesis](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/final-research-findings.md).
+For the complete numbers in one place, use the [final research synthesis](final-research-findings.md).
