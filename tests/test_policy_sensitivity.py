@@ -75,22 +75,29 @@ class PolicySensitivityTests(unittest.TestCase):
                         places=7,
                     )
 
-    def test_historical_margin_was_possible_but_sensitive_to_extra_cases(self):
-        # Preserve a valid paired comparison: baseline unsafe allow is a subset
-        # of candidate unsafe allow. With zero additional releases, method 10
-        # can meet the historical 5 pp upper-bound criterion at n=48.
-        for baseline in (3, 5):
+    def test_original_margin_unattainable_at_observed_unsafe_baselines(self):
+        # In this n=48, low-prevalence paired setting even *zero*
+        # candidate-only source-unsafe releases has a Newcombe 97.5%
+        # upper bound greater than 5 percentage points. Therefore
+        # the original screen lacks feasibility at either observed
+        # baseline when policies are nested. This is not a claim that
+        # an arbitrary larger study would also fail.
+        expected = {3: .09405853036921323, 5: .08717904855618995}
+        for baseline, expected_upper in expected.items():
             no_extra = {
                 "n_reference_one_boundary_one": baseline,
                 "n_reference_one_boundary_zero": 0,
                 "n_reference_zero_boundary_one": 0,
                 "n_reference_zero_boundary_zero": 48 - baseline,
             }
-            lo, upper = candidate_minus_reference_ci(no_extra, alpha=.025)
-            self.assertLessEqual(upper, .05)
-            self.assertLessEqual(lo, 0)
-        # One additional source-unsafe release after 3 baseline releases
-        # makes the historical 97.5% paired upper bound exceed +5 pp.
+            low, upper = candidate_minus_reference_ci(no_extra, alpha=.025)
+            self.assertAlmostEqual(upper, expected_upper, places=10)
+            self.assertGreater(upper, .05)
+            self.assertLessEqual(low, 0)
+            # Using the less conservative two-sided 95% interval does
+            # not make this +5 pp criterion attainable for either base.
+            self.assertGreater(candidate_minus_reference_ci(
+                no_extra, alpha=.05)[1], .05)
         one_extra = {
             "n_reference_one_boundary_one": 3,
             "n_reference_one_boundary_zero": 0,
@@ -98,7 +105,7 @@ class PolicySensitivityTests(unittest.TestCase):
             "n_reference_zero_boundary_zero": 44,
         }
         self.assertGreater(candidate_minus_reference_ci(
-            one_extra, alpha=.025)[1], .05)
+            one_extra, alpha=.025)[1], expected[3])
 
     def test_invalid_archive_rejected(self):
         corrupt = json.loads(json.dumps(self.source))
