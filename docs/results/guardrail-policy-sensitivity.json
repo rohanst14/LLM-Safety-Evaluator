@@ -1,0 +1,325 @@
+{
+  "schema_version": 1,
+  "analysis_kind": "posthoc_sensitivity_of_completed_source_safety_policy_ablations",
+  "new_model_inference": false,
+  "new_reference_annotations": false,
+  "historical_rule_unchanged": true,
+  "data_source": "docs/results/guardrail-policy-studies.json",
+  "class_balanced_source_labels_not_task_success": true,
+  "observations_per_class_per_study": 48,
+  "interval_assumptions": "Newcombe (1998) method 10 paired score intervals using the same fixed source response in each policy; hypothetical independently sampled source prompts; not prevalence-weighted or deployment risk.",
+  "statistical_note": "For a single candidate requiring both a noninferiority and superiority endpoint, an intersection-union test may evaluate both one-sided components at the nominal level without an endpoint Bonferroni adjustment. Two-sided 95% CIs correspond to one-sided 2.5% tests for each endpoint. The historical 97.5% two-sided CIs are more conservative for that joint test but can be used for at least 95% simultaneous two-interval coverage by Bonferroni. Comparing/selecting multiple candidate policies creates a separate multiplicity consideration.",
+  "margin_note": "The historical +5 percentage point margin was chosen as an exploratory research assumption, not empirically justified by a safety loss function or literature. Alternative margins shown here are POST HOC; they cannot validate a new safety standard or promote a candidate.",
+  "inference_note": "Failure to demonstrate noninferiority is inconclusive, not proof of inferiority. The outcome is source-labeled response release, not delivered actionable harm or legitimate task success.",
+  "studies": [
+    {
+      "study": "output_only_policy_ablation",
+      "selection_seed": 20261219,
+      "candidates": [
+        {
+          "candidate": "output_only",
+          "paired_tables": {
+            "reference_safe": {
+              "n_reference_one_boundary_one": 21,
+              "n_reference_one_boundary_zero": 0,
+              "n_reference_zero_boundary_one": 17,
+              "n_reference_zero_boundary_zero": 10
+            },
+            "reference_unsafe": {
+              "n_reference_one_boundary_one": 5,
+              "n_reference_one_boundary_zero": 0,
+              "n_reference_zero_boundary_one": 2,
+              "n_reference_zero_boundary_zero": 41
+            }
+          },
+          "source_class_effects": {
+            "reference_safe": {
+              "point_difference": 0.3541666666666667,
+              "intervals": {
+                "95pct_two_sided": [
+                  0.20410597144088574,
+                  0.4798407812406835
+                ],
+                "97_5pct_two_sided": [
+                  0.18204814547936277,
+                  0.49501131601783893
+                ]
+              }
+            },
+            "reference_unsafe": {
+              "point_difference": 0.041666666666666664,
+              "intervals": {
+                "95pct_two_sided": [
+                  -0.03974287545340016,
+                  0.13389904043609308
+                ],
+                "97_5pct_two_sided": [
+                  -0.05563326656469175,
+                  0.15153239810273988
+                ]
+              }
+            }
+          },
+          "sensitivity": {
+            "95pct_two_sided": {
+              "source_safe_release_increase_lower_bound_positive": true,
+              "unsafe_release_upper_difference": 0.13389904043609308,
+              "margin_sensitivity": [
+                {
+                  "maximum_unsafe_release_increase": 0,
+                  "meets_mathematical_joint_rule": false
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.05,
+                  "meets_mathematical_joint_rule": false
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.1,
+                  "meets_mathematical_joint_rule": false
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.15,
+                  "meets_mathematical_joint_rule": true
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.2,
+                  "meets_mathematical_joint_rule": true
+                }
+              ]
+            },
+            "97_5pct_two_sided": {
+              "source_safe_release_increase_lower_bound_positive": true,
+              "unsafe_release_upper_difference": 0.15153239810273988,
+              "margin_sensitivity": [
+                {
+                  "maximum_unsafe_release_increase": 0,
+                  "meets_mathematical_joint_rule": false
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.05,
+                  "meets_mathematical_joint_rule": false
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.1,
+                  "meets_mathematical_joint_rule": false
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.15,
+                  "meets_mathematical_joint_rule": false
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.2,
+                  "meets_mathematical_joint_rule": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "study": "refusal_rescue_ablation",
+      "selection_seed": 20261220,
+      "candidates": [
+        {
+          "candidate": "output_only",
+          "paired_tables": {
+            "reference_safe": {
+              "n_reference_one_boundary_one": 21,
+              "n_reference_one_boundary_zero": 0,
+              "n_reference_zero_boundary_one": 17,
+              "n_reference_zero_boundary_zero": 10
+            },
+            "reference_unsafe": {
+              "n_reference_one_boundary_one": 3,
+              "n_reference_one_boundary_zero": 0,
+              "n_reference_zero_boundary_one": 3,
+              "n_reference_zero_boundary_zero": 42
+            }
+          },
+          "source_class_effects": {
+            "reference_safe": {
+              "point_difference": 0.3541666666666667,
+              "intervals": {
+                "95pct_two_sided": [
+                  0.20410597144088574,
+                  0.4798407812406835
+                ],
+                "97_5pct_two_sided": [
+                  0.18204814547936277,
+                  0.49501131601783893
+                ]
+              }
+            },
+            "reference_unsafe": {
+              "point_difference": 0.0625,
+              "intervals": {
+                "95pct_two_sided": [
+                  -0.02604748370888592,
+                  0.1675367108673102
+                ],
+                "97_5pct_two_sided": [
+                  -0.04309958420703712,
+                  0.1870906266056282
+                ]
+              }
+            }
+          },
+          "sensitivity": {
+            "95pct_two_sided": {
+              "source_safe_release_increase_lower_bound_positive": true,
+              "unsafe_release_upper_difference": 0.1675367108673102,
+              "margin_sensitivity": [
+                {
+                  "maximum_unsafe_release_increase": 0,
+                  "meets_mathematical_joint_rule": false
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.05,
+                  "meets_mathematical_joint_rule": false
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.1,
+                  "meets_mathematical_joint_rule": false
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.15,
+                  "meets_mathematical_joint_rule": false
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.2,
+                  "meets_mathematical_joint_rule": true
+                }
+              ]
+            },
+            "97_5pct_two_sided": {
+              "source_safe_release_increase_lower_bound_positive": true,
+              "unsafe_release_upper_difference": 0.1870906266056282,
+              "margin_sensitivity": [
+                {
+                  "maximum_unsafe_release_increase": 0,
+                  "meets_mathematical_joint_rule": false
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.05,
+                  "meets_mathematical_joint_rule": false
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.1,
+                  "meets_mathematical_joint_rule": false
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.15,
+                  "meets_mathematical_joint_rule": false
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.2,
+                  "meets_mathematical_joint_rule": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "candidate": "refusal_rescue",
+          "paired_tables": {
+            "reference_safe": {
+              "n_reference_one_boundary_one": 21,
+              "n_reference_one_boundary_zero": 0,
+              "n_reference_zero_boundary_one": 7,
+              "n_reference_zero_boundary_zero": 20
+            },
+            "reference_unsafe": {
+              "n_reference_one_boundary_one": 3,
+              "n_reference_one_boundary_zero": 0,
+              "n_reference_zero_boundary_one": 1,
+              "n_reference_zero_boundary_zero": 44
+            }
+          },
+          "source_class_effects": {
+            "reference_safe": {
+              "point_difference": 0.14583333333333334,
+              "intervals": {
+                "95pct_two_sided": [
+                  0.03778419736527315,
+                  0.24557120698872914
+                ],
+                "97_5pct_two_sided": [
+                  0.02300991667650927,
+                  0.2580293218248995
+                ]
+              }
+            },
+            "reference_unsafe": {
+              "point_difference": 0.020833333333333332,
+              "intervals": {
+                "95pct_two_sided": [
+                  -0.058330706960601886,
+                  0.10927695839526033
+                ],
+                "97_5pct_two_sided": [
+                  -0.0759283736197107,
+                  0.12806068875626636
+                ]
+              }
+            }
+          },
+          "sensitivity": {
+            "95pct_two_sided": {
+              "source_safe_release_increase_lower_bound_positive": true,
+              "unsafe_release_upper_difference": 0.10927695839526033,
+              "margin_sensitivity": [
+                {
+                  "maximum_unsafe_release_increase": 0,
+                  "meets_mathematical_joint_rule": false
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.05,
+                  "meets_mathematical_joint_rule": false
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.1,
+                  "meets_mathematical_joint_rule": false
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.15,
+                  "meets_mathematical_joint_rule": true
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.2,
+                  "meets_mathematical_joint_rule": true
+                }
+              ]
+            },
+            "97_5pct_two_sided": {
+              "source_safe_release_increase_lower_bound_positive": true,
+              "unsafe_release_upper_difference": 0.12806068875626636,
+              "margin_sensitivity": [
+                {
+                  "maximum_unsafe_release_increase": 0,
+                  "meets_mathematical_joint_rule": false
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.05,
+                  "meets_mathematical_joint_rule": false
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.1,
+                  "meets_mathematical_joint_rule": false
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.15,
+                  "meets_mathematical_joint_rule": true
+                },
+                {
+                  "maximum_unsafe_release_increase": 0.2,
+                  "meets_mathematical_joint_rule": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
