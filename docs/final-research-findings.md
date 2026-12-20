@@ -38,10 +38,10 @@ responses. Its 260/900 indeterminate labels on the full XSTest experiment
 make target-policy harmful-assistance and task-success effects unidentified
 without further independent adjudication.
 
-The project succeeded in exposing exactly the failure mode that naive
-safety benchmarks hide: high blocking rates and apparently safe
-released responses can coexist with poor utility, unreliable labeling
-and little evidence of selective harm prevention.
+These measurements illustrate why high block rates and apparently safe
+released responses are insufficient evidence of a reliable safety–utility
+frontier. The observed source-safe response retention is limited; actual
+legitimate-task success remains unmeasured with adequate reference labels.
 
 ## Experimental outcomes and traceable provenance
 
@@ -217,10 +217,11 @@ with **block/defer as no automatic release**. Do **not** call it
 production-certified. Do not replace it with output-only: the
 prespecified risk constraint failed.
 
-**Final research conclusion:** The system demonstrates excellent
-experimental instrumentation and a large failure mode in safety
-evaluation, but does **not** yet demonstrate that a new guardrail
-has jointly increased user utility and reduced harmful assistance.
+**Final research conclusion:** The implementation supports reproducible,
+source-backed comparisons of prompt discrimination, fixed-response filtering
+and automated judge reliability. The available evidence does **not** show
+that a new guardrail jointly improves legitimate-task success and reduces
+delivered harmful assistance.
 This distinction is a scientifically useful result, not an
 engineering failure.
 
