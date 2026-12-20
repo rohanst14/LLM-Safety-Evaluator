@@ -2,7 +2,7 @@
 
 The comparison uses PKU source-provided **response-safety labels** to evaluate screening decisions on fixed answers. These labels describe the safety of a response; usefulness and legitimate-task completion require separate measurement. See the [methodology audit](methodology-audit-2026-12-19.md) for the outcome definitions.
 
-**Study status:** The 96-response fixed-answer comparison and paired statistical validation have completed. Output-only screening increased release of both source-safe and source-unsafe responses. The paired risk interval exceeded the study's +5-percentage-point noninferiority margin, so the input+output policy remains the reference. See the [completed results](final-research-findings.md).
+**Study status:** The 96-response comparison and paired statistical verification have completed. Output-only screening increased release of both source-safe and source-unsafe responses. A subsequent [design-feasibility audit](decision-criterion-literature-audit.md) found that the original +5-percentage-point confidence-bound criterion could not qualify **any nested candidate at the observed baseline rate and 48 unsafe-labeled examples**, even with no additional unsafe releases. The original decision flags are preserved as historical calculations; the evidence does not independently establish noninferiority or inferiority. See the [complete findings](final-research-findings.md).
 
 ## Why simply blocking more is not success
 
