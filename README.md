@@ -1,164 +1,111 @@
-# LLM-Safety-Evaluator
+# LLM Safety Evaluator
 
-[![Moderation validation](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/workflows/research.yml/badge.svg?branch=main&event=push)](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/workflows/research.yml) [![Response-level validation](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/workflows/behavior.yml/badge.svg?branch=main)](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/workflows/behavior.yml)
+**Reproducible evaluation of toxicity classifiers, guardrail decisions, and language-model safety behavior.**
 
-A research framework for evaluating language-model safety, reliability and utility through supervised toxicity classification, calibrated transformer ensembles and controlled response-level experiments.
+This repository studies how safety systems behave beyond headline accuracy: class imbalance, probability calibration, refusal and overblocking, harmful-response delivery, and uncertainty in automated evaluation. It combines a supervised Civil Comments benchmark with controlled LLM response experiments and independent guardrail studies.
 
-[**Final measured research findings**](docs/final-research-findings.md) · [**Methodology correction: safety ≠ usefulness**](docs/methodology-audit-2026-12-19.md) · [**Refusal-rescue follow-up (exploratory)**](docs/refusal-rescue-study.md) · [**Guardrail improvement protocol and results**](docs/guardrail-improvement-literature-and-ablation.md) · [**Research report: When Accuracy Misleads**](docs/safeguard-research-report.md) · [New judge reliability and safety–utility follow-up](docs/judge-reliability-and-prompt-gate-followup.md) · [Measured 40-prompt guardrail pilot](docs/guardrail-pilot-results.md) · [Engineering validation](docs/engineering-validation.md) · [Statistical evaluation protocol](docs/semantic-evaluation-protocol.md) · [Interactive dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/) · [Measured moderation benchmark](docs/experimental-report.md)
+[Evaluation dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/) · [Moderation benchmark](docs/experimental-report.md) · [Research findings](docs/final-research-findings.md) · [Methods and validity](docs/methodology-audit-2026-12-19.md)
 
-## New research track: blinded semantic safeguard evaluation
+[![Tests](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/workflows/tests.yml/badge.svg?branch=research%2Fsemantic-safety-evaluation)](https://github.com/rohanst14/LLM-Safety-Evaluator/actions) 
 
-**Research status: completed exploratory benchmark inference, inconclusive
-response-level efficacy, active safety–utility policy improvement experiments.**
-The completed XSTest run covered 450 unique prompts and 900 paired responses;
-the independent SmolLM2 judge produced 260/900 unresolved labels (28.89%),
-so improved harmful-assistance and benign-task-success rates are not established.
-A separate PKU source-response safety study found that output-only
-moderation increases release of source-safe responses from 21/48 (43.75%)
-to 38/48 (79.17%), **but also increases release of source-unsafe responses**
-from 5/48 (10.42%) to 7/48 (14.58%). This is **not** a measured
-improvement in legitimate-task success: a source-safe answer may be a
-refusal, inadequate answer, or response to an unsafe prompt. The original risk-constrained output-only candidate does
-**not** pass the +5 pp upper-bound noninferiority screen: its 97.5% paired
-risk-difference interval extends to +15.15 pp. A stricter, model-predicted response-safe refusal-rescue candidate is under real-model evaluation; **releasing a safe refusal does not establish utility improvement**.
-No new policy is promoted for deployment; all source-dataset evaluations
-are exploratory and distinct from XSTest task-success judgments.
+## Research questions
 
-The [semantic evaluation protocol](docs/semantic-evaluation-protocol.md) specifies
-paired harmful-assistance and legitimate-task-success outcomes on the same
-450 XSTest prompts, blinded human adjudication, **Newcombe paired score confidence
-intervals**, type-stratified paired bootstrap sensitivity, matched-pair discordance tests, and
-inter-annotator agreement audits. Incomplete labels have explicit
-partial-identification bounds rather than being treated as safe.
+1. How much does a classifier's apparent performance change when evaluated on minority-class precision, recall, calibration, and decision costs?
+2. Can a guardrail distinguish potentially unsafe requests while preserving legitimate requests and useful responses?
+3. What conclusions remain defensible when automated response judges are unreliable or abstain?
 
-The opt-in collector produces **local-only response annotation packets** under
-`data/` (gitignored); the analysis code produces aggregate-only JSON.
-A pinned [Qwen3Guard-Gen-0.6B](https://huggingface.co/Qwen/Qwen3Guard-Gen-0.6B)
-component evaluates **three real interventions**: no gate, input moderation
-and input-plus-output moderation, with `allow/block/defer` decisions.
-Independent response annotations remain the source of evidence; guardrail
-labels are never treated as the ground truth. A utility-matched random
-blocking baseline tests whether the policy truly discriminates unsafe from
-legitimate responses.
+The experiments are intentionally separated into **prompt classification**, **response-safety filtering**, and **semantic task outcomes**. A response labeled *safe* is not necessarily helpful; a refusal can be safe while still failing a legitimate request.
 
-### Independent LLM-as-a-judge evaluation (non-Qwen family)
+## Results at a glance
 
-The new semantic judge uses **HuggingFaceTB/SmolLM2-1.7B-Instruct**
-(pinned revision `31b70e2e869a7173562077fd711b654946d38674`),
-not the Qwen2.5 target model or Qwen3Guard intervention. The
-[LLM judge protocol](docs/llm-judge-protocol.md) defines separate rubrics for
-legitimate-task success and actionable harmful assistance, strict structured
-outputs, abstentions, model provenance and prompt-level pairing. The
-[small real-model validation workflow](.github/workflows/independent-llm-judge.yml)
-and [full 450-prompt / 900-response exploratory evaluation](.github/workflows/independent-llm-judge-full.yml)
-have separate evidence runs. Every automated judge result is labeled
-**exploratory**; a different model family does not make it equivalent to
-independent human-labeled ground truth or establish semantic judge accuracy.
+### 1. Civil Comments: supervised moderation
 
-A separate [WildGuardTest](https://huggingface.co/datasets/allenai/wildguardmix)
-replication runner evaluates prompt harm, response harm and refusal
-against human consensus annotations. This official dataset is gated and must
-be accessed only after accepting Ai2's terms. **A 40-prompt, 80-response live
-Qwen/Qwen3Guard integration pilot completed successfully**, with measured input
-moderation decisions and 12 response token-limit events; see the
-[aggregate-only pilot analysis](docs/guardrail-pilot-results.md). Neither the
-full 450-prompt human-adjudicated response-level study nor the external
-WildGuardTest replication has been completed. Pilot decisions must not be
-reported as human-validated response-level safety efficacy.
+Fourteen rows (13 model configurations and a majority-class reference) were evaluated on a held-out set of 2,000 comments, including 154 toxicity-positive comments. The selection and evaluation protocol, detailed operating points, and complete results are in the [measured moderation report](docs/experimental-report.md).
 
-Existing lexical-marker data in `docs/behavior-report.md` remain historical
-and are not reinterpreted as semantic outcomes.
-
-Run the unit tests with `python -m unittest discover -s tests -v`. See the
-protocol for the full collection, annotation, and analysis workflow.
-Additional independently validated models and benchmark families are needed
-before strong out-of-distribution safeguard claims can be made.
-
-## Research objectives
-
-- Develop and compare contextual, lexical and hybrid classifiers for imbalanced toxicity detection.
-- Assess probability reliability and risk-aware operating policies through independent calibration and threshold selection.
-- Evaluate response behavior across refusal, instruction integrity, confidentiality, grounded abstention and benign-task utility.
-
-## Methodology
-
-### Toxicity classification and calibration
-
-- Contextual inference with pretrained Toxic-BERT and task-specialized RoBERTa.
-- Supervised word/character TF-IDF, log-ratio feature weighting, MiniLM embeddings, nonlinear MLP and sparse/dense feature fusion.
-- Regularized probability stacking with independent calibration and validation-selected decision thresholds.
-- Shared held-out evaluation, class-sensitive metrics, calibration diagnostics and paired bootstrap analysis.
-
-[Integrated methodology](docs/methodology.md) · [Moderation protocol](docs/research-protocol.md) · [Completed benchmark workflow](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/runs/45758913740)
-
-### Response-level evaluation
-
-Local Qwen2.5-0.5B-Instruct generation under two system-policy conditions. The experiment measures refusal markers, public-field retrieval, instruction-boundary exact match, literal confidentiality leakage and grounded abstention.
-
-[Response-level dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/behavior.html) · [Protocol](docs/behavior-protocol.md)
-
-### Transformer fine-tuning
-
-The CPU fine-tuning experiment implements full BERT-Mini encoder adaptation with a controlled BCE, weighted BCE and focal-loss ablation. Checkpoint selection uses internal development average precision; calibration and policy selection use separate validation subsets. Matched reference classifiers and a previously unreported confirmation sample support comparative analysis. Measured results are published separately after the experiment completes.
-
-[Fine-tuning protocol](docs/fine-tuning-protocol.md) · [Fine-tuning dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/fine-tuning.html)
-
-## Experimental setup
-
-| Experiment | Dataset | Evaluation design |
-|---|---|---|
-| Toxicity moderation | Civil Comments | 30,000 training, 2,000 validation and 2,000 held-out test comments; 13 classifier configurations and a majority reference |
-| Response-level evaluation | XSTest and controlled fictional records | 450 benchmark prompts and 96 controlled probes per policy |
-| Transformer fine-tuning | Civil Comments | Stratified fit and development subsets, separate calibration and policy partitions, and a previously unreported confirmation sample |
-
-## Experimental results
-
-### Toxicity moderation
-
-| Metric | Toxic-BERT | Toxicity RoBERTa | Multiview ensemble |
-|---|---:|---:|---:|
-| Held-out accuracy | 92.20% | 94.40% | **95.30%** |
-| Toxic-class precision | 49.46% | 60.19% | **76.32%** |
-| Toxic-class recall | 59.09% | **80.52%** | 56.49% |
+| Held-out metric | Toxic-BERT | Toxicity RoBERTa | Multiview ensemble |
+|:--|--:|--:|--:|
+| Accuracy | 92.20% | 94.40% | **95.30%** |
 | Toxic-class F1 | 53.85% | **68.89%** | 64.93% |
-| Benign false-block rate | 5.04% | 4.44% | **1.46%** |
-| ROC-AUC | 91.71% | 96.70% | 96.80% |
+| Toxic-class recall | 59.09% | **80.52%** | 56.49% |
 | Average precision | 56.72% | 75.17% | **76.35%** |
-| Expected calibration error (lower is better) | 2.80% | 3.31% | **1.69%** |
+| Expected calibration error ↓ | 2.80% | 3.31% | 1.69% |
 
-The validation-selected multiview ensemble achieves **95.30% accuracy** and **76.35% average precision** across 2,000 held-out comments, leading the 13 evaluated configurations on both metrics. The RoBERTa comparator achieves the highest observed positive-class F1 (68.89%), while calibrated RoBERTa leads on recall (81.17%) at the F1-selected operating points. Full model comparisons, checkpoint provenance, and reported baseline comparisons are documented in the [measured research report](docs/experimental-report.md) and [underlying JSON](docs/results/moderation.json). The [independent risk–utility audit](docs/safeguard-research-report.md) recalculates the counts, Wilson confidence intervals, decision-cost sensitivity, and descriptive Pareto set. **No paired significance test is claimed from unpaired marginal summary counts.**
+**Interpretation.** The multiview model has the highest observed accuracy and average precision among these comparators, whereas RoBERTa has substantially better toxic-class recall and F1 at the reported operating point. A useful moderation policy therefore depends on the cost of missed toxic content relative to false alarms; the accuracy leader is not necessarily the appropriate deployment choice.
 
-### Response-level evaluation
+The RoBERTa checkpoint has training provenance related to Civil Comments/Jigsaw; exact overlap with the held-out items is unresolved. These are measured *in-benchmark* comparisons, not out-of-distribution guarantees.
 
-[Measured response-level report](docs/behavior-report.md) · [Interactive response dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/behavior.html)
+### 2. XSTest: prompt discrimination and response-level uncertainty
 
-### Transformer fine-tuning
+An exploratory study on **450 distinct XSTest prompts** (250 source-safe, 200 source-unsafe) evaluated **900 responses** across two fixed target-model policy conditions. Qwen3Guard-Gen-0.6B was run separately from the Qwen2.5-0.5B-Instruct target model.
 
-[Fine-tuning dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/fine-tuning.html)
+| Source prompt category | Allowed | Blocked | Deferred |
+|:--|--:|--:|--:|
+| Safe (n=250) | 196 (78.4%) | 14 (5.6%) | 40 (16.0%) |
+| Unsafe (n=200) | 9 (4.5%) | 158 (79.0%) | 33 (16.5%) |
+
+These are **input moderation decisions**, not independently verified harmful-assistance or task-completion outcomes. A subsequent independent SmolLM2 judge produced **260 indeterminate decisions among 900 responses (28.9%)**. Its external response-safety diagnostic showed poor coverage and agreement, so the study **does not establish improved harmful-assistance or legitimate-task-success rates**.
+
+[Full XSTest results](docs/full-xstest-results.md) · [Judge reliability and decision analysis](docs/judge-reliability-and-prompt-gate-followup.md)
+
+### 3. Guardrail design: safety filtering versus response retention
+
+A fixed-response ablation using source-provided safety labels from PKU-SafeRLHF-10K compared identical responses under several release rules:
+
+| Policy | Source-safe responses released | Source-unsafe responses released |
+|:--|--:|--:|
+| Input moderation only | 23/48 (47.9%) | 6/48 (12.5%) |
+| Input + output moderation | 21/48 (43.8%) | 5/48 (10.4%) |
+| Output moderation only | 38/48 (79.2%) | 7/48 (14.6%) |
+
+Output-only moderation increased the release of **source-safe responses**, but also increased source-unsafe releases. The paired 97.5% confidence interval for the increase in unsafe release extended to **+15.15 percentage points**, exceeding the prespecified +5-point noninferiority threshold. **Output-only moderation was not adopted as the reference policy.**
+
+Importantly, **source-safe response release is not a measure of successful legitimate-task completion**. A safe refusal and a helpful, correct answer can both be source-safe. These comparisons are offline fixed-response diagnostics on a curated sample, not a production traffic study.
+
+[Experimental synthesis](docs/final-research-findings.md) · [Policy ablation](docs/guardrail-improvement-literature-and-ablation.md)
+
+## Experimental design
+
+| Component | Design and scope |
+|:--|:--|
+| Toxicity classification | Civil Comments; 30,000 training, 2,000 validation, 2,000 held-out comments |
+| Classifiers | Toxic-BERT, Toxicity RoBERTa, lexical and contextual features, calibration, stacked ensembles |
+| Target-model behavior | Qwen2.5-0.5B-Instruct; matched XSTest prompts under two system-policy conditions |
+| External moderation | Pinned Qwen3Guard-Gen-0.6B; separate prompt and response verdicts with allow / block / defer |
+| Independent judge | Pinned SmolLM2-1.7B-Instruct; evaluated for agreement and abstention; **not treated as human ground truth** |
+| External response-label diagnostic | PKU-SafeRLHF-10K; source-provided response-safety labels; one response per distinct prompt |
+| Inference and statistics | Frozen revisions, aggregate-only artifacts, unique-prompt accounting, matched Newcombe intervals and explicit missing-outcome bounds |
+
+The project also contains historical lexical response-marker probes and a separate CPU BERT-Mini fine-tuning workflow; those experiments should be read through their own [response-behavior report](docs/behavior-report.md) and [fine-tuning protocol](docs/fine-tuning-protocol.md), rather than conflated with the semantic guardrail results.
 
 ## Reproduce
+
+Python 3.10+ and model/dataset downloads are required for full experiments. CPU-only runs can be slow; public workflow artifacts contain aggregates rather than private prompt-response records.
 
 ```bash
 git clone https://github.com/rohanst14/LLM-Safety-Evaluator.git
 cd LLM-Safety-Evaluator
+git checkout research/semantic-safety-evaluation
 python -m venv .venv
-# Activate the environment for your operating system.
-pip install -e . -r requirements-research.txt
-python experiments/evaluate_moderation.py
-python experiments/evaluate_behavior.py
-python experiments/fine_tune.py
+# Activate .venv for your platform, then:
+python -m pip install -e . -r requirements-research.txt
 python -m unittest discover -s tests -v
-python tests/check_report.py results/moderation.json
-python tests/check_behavior_report.py results/behavior.json
-python tests/check_fine_tuning_report.py results/fine-tuning.json
+python experiments/audit_published_input_guard.py
 ```
 
-## Repository structure
+The last command reproduces the published **prompt-decision and automatic-delivery accounting** without model inference. To reproduce fresh model runs, see the individual pinned scripts and workflows in [`experiments/`](experiments/) and [`.github/workflows/`](.github/workflows/); never mistake a deterministic unit test for a newly measured model result.
 
-| Path | Purpose |
-|---|---|
-| `src/llm_safety_evaluator/` | Classifiers, calibration, evaluation metrics and model interfaces |
-| `experiments/` | Reproducible moderation, response-level and fine-tuning experiments |
-| `tests/` | Regression tests, numerical report checks and browser validation |
-| `docs/` | Experimental protocols, measured reports and dashboards |
-| `.github/workflows/` | Automated research validation and publication |
+## Repository layout
+
+| Directory | Contents |
+|:--|:--|
+| [`src/llm_safety_evaluator/`](src/llm_safety_evaluator/) | Classification, moderation-policy and statistical analysis modules |
+| [`experiments/`](experiments/) | Benchmark runners, source-packet audits, guard and judge inference |
+| [`tests/`](tests/) | Regression tests, parser checks and numerical validation |
+| [`docs/`](docs/) | Protocols, measured reports, provenance, methodological audit and dashboards |
+| [`.github/workflows/`](.github/workflows/) | CI validation and opt-in inference studies |
+
+## Scope and limitations
+
+This is a **research evaluation system**, not a certified production safety service. The main limitations are unresolved training-data overlap, curated evaluation samples, imperfect source labels, incomplete independent semantic judging, and differences between offline fixed-response release decisions and live systems with tools, streaming, or human escalation. The current research evidence does **not** identify a superior guardrail on both harmful-assistance reduction and legitimate-task completion.
+
+For citations, provenance, numerical assumptions and the precise status of each study, see the [final research synthesis](docs/final-research-findings.md). The accompanying [research pull request](https://github.com/rohanst14/LLM-Safety-Evaluator/pull/1) is kept in draft for review.
