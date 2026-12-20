@@ -22,7 +22,7 @@ The documentation follows the experimental sequence used in the project: **resea
 | Qwen3Guard source-labeled policy comparison | [Fixed-response policy design](guardrail-improvement-literature-and-ablation.md) | [Observed 96-response results and paired intervals](guardrail-improvement-literature-and-ablation.md) |
 | Refusal-rescue follow-up | [Model refusal rule and statistical design](refusal-rescue-study.md) | [Completed 96-response results](refusal-rescue-study.md) |
 | Initial Qwen3Guard integration | [Guard model setup and protocol](semantic-evaluation-protocol.md) | [40-prompt instrumentation pilot](guardrail-pilot-results.md) |
-| CPU BERT-Mini loss ablation | [Fine-tuning protocol](fine-tuning-protocol.md) | [Fine-tuning dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/fine-tuning.html) |
+| CPU BERT-Mini loss ablation | [Fine-tuning protocol](fine-tuning-protocol.md) | [Measured confirmation results](fine-tuning-results.md) · [Fine-tuning dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/fine-tuning.html) |
 
 ## Archived numerical evidence
 
