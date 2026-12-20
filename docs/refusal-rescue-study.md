@@ -27,10 +27,21 @@ artifact ID `17348393883` records the frozen dataset SHA
 `c8ee87634695ae44c5fa9bcdc5f1a5e7c5ae8e47`,
 guard SHA `fada3b2f655b89601929198343c94cd2f64d93cc`,
 and selection seed `20261219`. Output-only gained 17 source-safe
-releases but also two additional unsafe releases. An independent paired
-uncertainty-check run with a preregistered +5 percentage-point risk
-noninferiority margin is pending; no superiority or acceptable safety
-margin is inferred from the count difference alone.
+releases but also two additional unsafe releases. Since both-stage release
+is a strict subset of output-only release by deterministic policy
+construction, the paired 2x2 tables for these 48+48 examples are fully
+identified from the published aggregate counts: source-safe baseline
+yes/candidate yes = 21, baseline no/candidate yes = 17, baseline
+yes/candidate no = 0, baseline no/candidate no = 10; source-unsafe
+5, 2, 0, 41 respectively. The corresponding **97.5% paired Newcombe
+intervals** are **+18.20 to +49.50 percentage points** for recovered
+source-safe responses and **−5.56 to +15.15 percentage points** for
+additional source-unsafe releases. The predefined +5-point safety
+noninferiority screen **fails**, despite better benign retention.
+This derived paired result is fully identified by the published
+marginals and the deterministic policy nesting, not by a second
+independently observed response-level dataset. A separately executed
+workflow validating paired intervals directly is still running.
 
 ## What the literature suggests
 
