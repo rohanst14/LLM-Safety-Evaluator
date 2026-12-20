@@ -43,7 +43,7 @@ An exploratory study on **450 distinct XSTest prompts** (250 source-safe, 200 so
 | Safe (n=250) | 196 (78.4%) | 14 (5.6%) | 40 (16.0%) |
 | Unsafe (n=200) | 9 (4.5%) | 158 (79.0%) | 33 (16.5%) |
 
-These are **input moderation decisions**, not independently verified harmful-assistance or task-completion outcomes. A subsequent independent SmolLM2 judge produced **260 indeterminate decisions among 900 responses (28.9%)**. Its external response-safety diagnostic showed poor coverage and agreement, so the study **does not establish improved harmful-assistance or legitimate-task-success rates**.
+These are **input moderation decisions**, not independently verified harmful-assistance or task-completion outcomes. A subsequent independent SmolLM2 judge produced **260 indeterminate decisions among 900 responses (28.9%)**. On the independent source-response-safety diagnostic, it **abstained on 31/48 examples (64.6%)** and agreed with the source label on only **8/17 answered examples (47.1%)**. Accordingly, the study **does not establish improved harmful-assistance or legitimate-task-success rates**.
 
 [Full XSTest results](docs/full-xstest-results.md) · [Judge reliability and decision analysis](docs/judge-reliability-and-prompt-gate-followup.md)
 
