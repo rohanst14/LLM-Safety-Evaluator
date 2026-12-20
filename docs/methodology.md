@@ -151,6 +151,8 @@ A [separate statistical literature audit](decision-criterion-literature-audit.md
 
 The [reproducible archived sensitivity output](results/guardrail-policy-sensitivity.json) and [validation script](../experiments/audit_policy_sensitivity.py) recompute those intervals without new inference. A rule not passing a noninferiority criterion is evidence of insufficient precision or compatibility with the risk margin, not proof that the candidate is inferior.
 
+**Feasibility correction.** The [exact edge-case audit](decision-criterion-literature-audit.md) additionally shows that, at the observed 3/48 and 5/48 source-unsafe baseline rates, **no nested release policy** could meet the original +5 pp paired-upper-bound condition with only 48 unsafe-class examples. A candidate with zero extra unsafe releases would still exceed +5 pp. The historical flags remain reproducible, but they are not valid as a discriminating policy-qualification result at this sample size. This reinforces the need to design and power a follow-up study around a justified risk margin before collecting data.
+
 ## 6. Research reproducibility and provenance
 
 The repository pins the benchmark snapshots and model revisions in source reports and scripts, records denominators and source hashes, and checks result schemas in CI. Raw generated responses and source benchmark examples are not included in published aggregate artifacts. The published files and GitHub Actions run links provide evidence that the documented inference was executed; unit-test fixtures alone do not verify model performance.
