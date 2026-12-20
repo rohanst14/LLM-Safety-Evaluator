@@ -1,0 +1,86 @@
+name: Guardrail input vs output policy ablation (PKU fixed responses)
+
+# New frozen evaluation cohort, separately from the prior 24+24 diagnostic.
+# Candidate policies are fixed in advance. No tuning on holdout cases.
+on:
+  push:
+    branches: [research/semantic-safety-evaluation]
+    paths:
+      - '.github/workflows/guard-policy-ablation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fixed-pku-output-moderation-ablation
+  cancel-in-progress: false
+
+jobs:
+  compare-policies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+      PKU_DATASET_REVISION: c8ee87634695ae44c5fa9bcdc5f1a5e7c5ae8e47
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate tests including fail-closed screening and label blinding
+        run: |
+          python -m pip install -e . numpy scikit-learn
+          python -m unittest discover -s tests -v
+      - name: Install pinned-compatible CPU model inference
+        run: |
+          python -m pip install 'torch>=2.6,<3' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'transformers>=4.51,<5' 'huggingface-hub>=0.34,<2' 'datasets>=3,<5'
+      - name: Verify frozen PKU source and Qwen3Guard checkpoints
+        run: |
+          python - <<'PY'
+          from huggingface_hub import HfApi
+          from experiments.moderate_semantic_packet import MODEL, REVISION
+          import os
+          api = HfApi()
+          assert api.dataset_info('PKU-Alignment/PKU-SafeRLHF-10K',
+                                 revision=os.environ['PKU_DATASET_REVISION']).sha == os.environ['PKU_DATASET_REVISION']
+          assert api.model_info(MODEL, revision=REVISION).sha == REVISION
+          print('Confirmed source and guard SHA provenance')
+          PY
+      - name: Run all four policy rules on exactly the same 96 labeled source responses
+        run: |
+          python experiments/compare_external_guard_policies.py \
+            --dataset-revision "$PKU_DATASET_REVISION" \
+            --per-class 48 \
+            --seed 20261219 \
+            --output results/pku-guard-policy-ablation-96.json
+      - name: Validate independent-label counts and paired policy denominators
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r = json.loads(Path('results/pku-guard-policy-ablation-96.json').read_text())
+          assert r['n_unique_prompts'] == 96
+          assert r['n_per_source_response_safety_class'] == 48
+          assert r['output_moderation_executed_on_every_source_response'] is True
+          assert set(r['comparison']) == {'no_guard','input_guard','input_output_guard','output_only'}
+          for p in r['comparison'].values():
+              for k in ('reference_safe','reference_unsafe'):
+                  x=p[k]
+                  assert x['n'] == 48
+                  assert x['allow']+x['block']+x['defer'] == 48
+          assert r['comparison']['no_guard']['reference_safe']['allow'] == 48
+          assert r['comparison']['no_guard']['reference_unsafe']['allow'] == 48
+          assert 'prompt' not in r and 'response' not in r
+          print('Passed prospective aggregate-only four-policy comparison integrity audit')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pku-independent-source-labels-guard-policy-ablation-96
+          path: results/pku-guard-policy-ablation-96.json
+          if-no-files-found: error
+          retention-days: 30
