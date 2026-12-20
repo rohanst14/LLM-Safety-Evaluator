@@ -144,6 +144,8 @@ The upper uncertainty bound for additional source-unsafe release exceeds the stu
 
 A later [refusal-rescue experiment](refusal-rescue-study.md) used a different selection seed (20261220), with both candidates also failing the same risk screen. Its counts and interval estimates are reported separately to avoid treating potentially overlapping cohorts as independent replications.
 
+The cross-checked measurements are also archived as [aggregate JSON](results/guardrail-policy-studies.json) with the original run and artifact identifiers, source revision and cohort fingerprint. [Evidence tests](../tests/test_published_guardrail_studies.py) verify the published denominators and decision criteria.
+
 ## Files and execution
 
 - [Policy module](../src/llm_safety_evaluator/guard_policy_comparison.py)
