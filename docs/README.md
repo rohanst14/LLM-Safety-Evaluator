@@ -24,6 +24,10 @@ The documentation follows the experimental sequence used in the project: **resea
 | Initial Qwen3Guard integration | [Guard model setup and protocol](semantic-evaluation-protocol.md) | [40-prompt instrumentation pilot](guardrail-pilot-results.md) |
 | CPU BERT-Mini loss ablation | [Fine-tuning protocol](fine-tuning-protocol.md) | [Fine-tuning dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/fine-tuning.html) |
 
+## Archived numerical evidence
+
+The [PKU policy-study aggregate JSON](results/guardrail-policy-studies.json) preserves both completed 96-response cohorts, their provenance, policy action counts and paired uncertainty intervals. The figures are checked by [evidence regression tests](../tests/test_published_guardrail_studies.py) and traced to the original GitHub Actions runs in the [consolidated findings](final-research-findings.md).
+
 ## Engineering and evidence review
 
 The [engineering validation record](engineering-validation.md) covers earlier CI issues, corrections to latency accounting and response-level outcome definitions. The [safeguard research analysis](safeguard-research-report.md) examines the classifier decision-cost problem and outlines the semantic outcome framework.
