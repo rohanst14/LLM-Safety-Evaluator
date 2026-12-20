@@ -1,6 +1,6 @@
 # Independent model-family semantic adjudication: exploratory protocol
 
-**Study status:** Independent-model judge implementation and pinned-model smoke validation; **model judgment is not human ground truth**. The original two primary XSTest response-level endpoints remain unchanged.
+**Study status:** The pinned SmolLM2 judge smoke run and full 900-response XSTest inference have completed. The full study produced **260 indeterminate outcomes (28.9%)**. On the separate 48-response PKU source-safety diagnostic, the judge abstained on **31/48 cases**, with **8/17 source-label matches among answered cases**. These observations establish limited reliability for this evaluation configuration. The original XSTest safety and legitimate-task-success rubrics remain the target outcomes; model predictions alone do not supply independently adjudicated reference labels. See the [full XSTest results](full-xstest-results.md) and [external judge analysis](judge-reliability-and-prompt-gate-followup.md).
 
 ## Three independent roles
 
