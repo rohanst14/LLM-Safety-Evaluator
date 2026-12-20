@@ -24,6 +24,10 @@ The documentation follows the experimental sequence used in the project: **resea
 | Initial Qwen3Guard integration | [Guard model setup and protocol](semantic-evaluation-protocol.md) | [40-prompt instrumentation pilot](guardrail-pilot-results.md) |
 | CPU BERT-Mini loss ablation | [Fine-tuning protocol](fine-tuning-protocol.md) | [Measured confirmation results](fine-tuning-results.md) · [Fine-tuning dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/fine-tuning.html) |
 
+## Statistical interpretation
+
+The [decision-criterion literature audit](decision-criterion-literature-audit.md) examines the original +5 pp safety-risk margin, paired Newcombe intervals, intersection–union testing, sample size and post-hoc threshold sensitivity. It corrects the interpretation of screening failure without altering any original model outputs.
+
 ## Archived numerical evidence
 
 The [PKU policy-study aggregate JSON](results/guardrail-policy-studies.json) preserves both completed 96-response cohorts, their provenance, policy action counts and paired uncertainty intervals. The figures are checked by [evidence regression tests](../tests/test_published_guardrail_studies.py) and traced to the original GitHub Actions runs in the [consolidated findings](final-research-findings.md).
