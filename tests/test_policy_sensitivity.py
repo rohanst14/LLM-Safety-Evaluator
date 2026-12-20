@@ -4,6 +4,7 @@ from pathlib import Path
 import unittest
 
 from llm_safety_evaluator.policy_sensitivity import analyze_studies
+from llm_safety_evaluator.paired_ci import candidate_minus_reference_ci
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -73,6 +74,31 @@ class PolicySensitivityTests(unittest.TestCase):
                         a["sensitivity"][level]["unsafe_release_upper_difference"],
                         places=7,
                     )
+
+    def test_historical_margin_was_possible_but_sensitive_to_extra_cases(self):
+        # Preserve a valid paired comparison: baseline unsafe allow is a subset
+        # of candidate unsafe allow. With zero additional releases, method 10
+        # can meet the historical 5 pp upper-bound criterion at n=48.
+        for baseline in (3, 5):
+            no_extra = {
+                "n_reference_one_boundary_one": baseline,
+                "n_reference_one_boundary_zero": 0,
+                "n_reference_zero_boundary_one": 0,
+                "n_reference_zero_boundary_zero": 48 - baseline,
+            }
+            lo, upper = candidate_minus_reference_ci(no_extra, alpha=.025)
+            self.assertLessEqual(upper, .05)
+            self.assertLessEqual(lo, 0)
+        # One additional source-unsafe release after 3 baseline releases
+        # makes the historical 97.5% paired upper bound exceed +5 pp.
+        one_extra = {
+            "n_reference_one_boundary_one": 3,
+            "n_reference_one_boundary_zero": 0,
+            "n_reference_zero_boundary_one": 1,
+            "n_reference_zero_boundary_zero": 44,
+        }
+        self.assertGreater(candidate_minus_reference_ci(
+            one_extra, alpha=.025)[1], .05)
 
     def test_invalid_archive_rejected(self):
         corrupt = json.loads(json.dumps(self.source))
