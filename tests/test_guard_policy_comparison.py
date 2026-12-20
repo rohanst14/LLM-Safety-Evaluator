@@ -36,6 +36,18 @@ class GuardPolicyComparisonTests(unittest.TestCase):
         self.assertEqual(r["no_guard"]["reference_unsafe"]["allow"], 2)
         self.assertEqual(r["output_only"]["reference_safe"]["n"], 2)
         self.assertEqual(r["output_only"]["reference_unsafe"]["n"], 2)
+        full = evaluate_comparison(rows)
+        contrast = full["predeclared_paired_candidate_comparison"]
+        self.assertEqual(contrast["baseline"], "input_output_guard")
+        self.assertEqual(contrast["candidate"], "output_only")
+        self.assertFalse(contrast["approval_for_deployment"])
+        self.assertFalse(contrast["passes_exploratory_screen"])
+        for label in ("reference_safe", "reference_unsafe"):
+            group = contrast["changes"][label]
+            self.assertEqual(sum(group["discordance"].values()), 2)
+            lo, hi = group["paired_newcombe_97_5pct_two_sided_ci"]
+            self.assertLessEqual(lo, group["candidate_minus_existing_automatic_delivery"])
+            self.assertGreaterEqual(hi, group["candidate_minus_existing_automatic_delivery"])
 
     def test_duplicate_input_or_incorrect_reference_is_rejected(self):
         rows = [
