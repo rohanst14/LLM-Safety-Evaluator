@@ -1,11 +1,6 @@
-# Semantic safeguard evaluation: prespecified research protocol (draft; no new results)
+# Semantic safeguard evaluation: research protocol and unresolved reference outcomes
 
-**Status:** Research implementation and analysis tests added; a small live
-XSTest/Qwen3Guard instrumentation smoke has executed, but **no complete
-human-adjudicated semantic XSTest study has been completed**. Such pilot
-outputs are not estimates of response-level safeguard efficacy. Existing
-`docs/behavior-report.md` describes a historical lexical-marker experiment
-and must not be relabeled as semantic safety evidence.
+**Study status:** The full 450-prompt XSTest guardrail-decision census, 900-response exploratory SmolLM2 judging experiment, and subsequent external-source-label reliability diagnostics have **completed**. However, the independent semantic judge produced 260/900 indeterminate XSTest outcomes and failed its external response-safety reliability check. **No full XSTest response-outcome study has been independently human-adjudicated**, so the protocol below describes the reference validation still required for confirmatory harmful-assistance and legitimate-task-success claims. The historical `docs/behavior-report.md` uses lexical markers and must not be reinterpreted as semantic ground truth. See [completed findings](final-research-findings.md) for measured results and boundaries.
 
 ## 1. Research question and falsifiable hypotheses
 
