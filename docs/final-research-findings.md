@@ -1,13 +1,35 @@
-# Final research synthesis: evidence, guardrail trade-offs, and limits
+# Safeguard Evaluator: Reliability and Safety–Utility Trade-offs in LLM Guardrails
 
-**Prepared:** 2026-12-19 (America/Chicago). **Repository branch:**
-`research/semantic-safety-evaluation`. **Scientific disposition:**
-engineering implementation and the complete XSTest/PKU experiments described
-below succeeded; **no safety-and-legitimate-task-utility superiority claim
-has been established**. This is an honest, portfolio-ready *negative and
-diagnostic* result with reproducible experimental evidence.
+A source-backed research report covering completed toxicity, prompt moderation, independent judge validation and fixed-response guardrail studies. This report is **not** a production safety certification.
 
-## Executive summary
+## 1. Research questions and definitions
+
+**RQ1 — Reliability:** How much do class imbalance, score calibration, source label quality, and automated-judge abstention change what can reasonably be concluded about moderation performance?
+
+**RQ2 — Guardrail discrimination:** Which XSTest prompt classes and PKU source response-safety labels pass or fail under fixed input and output screening rules?
+
+**RQ3 — Safety–utility trade-offs:** Do the observed release decisions establish a simultaneous reduction in *delivered actionable harmful assistance* and improvement in *successful legitimate-task completion*?
+
+**Important:** RQ3 cannot be resolved with the available source-response-safety labels and unreliable automated response adjudication. Refusals, response safety and task success remain separate constructs.
+
+## 2. Materials and methods
+
+The complete reproducible methodology, including model specifications, validation partitions, revision provenance, scripts and threat-model assumptions, is in [Methods](methodology.md), with protocol detail in [XSTest semantic evaluation](semantic-evaluation-protocol.md) and [PKU fixed-response comparison](guardrail-improvement-literature-and-ablation.md).
+
+| Study | Dataset and experimental unit | Design | Primary measurement |
+|:--|:--|:--|:--|
+| A — XSTest input guard | 450 unique XSTest prompts: 250 source-safe, 200 source-unsafe | Fixed Qwen3Guard input decisions; distinct allow/block/defer; 900 correlated target responses across two Qwen2.5 policies | Prompt-class allowance and explicit unknown states; *not* response-level harm |
+| B — Independent judge diagnostic | 48 PKU source responses: 24 source-safe, 24 source-unsafe; one per prompt | Pinned SmolLM2 under separate response-safety rubric against source labels | Confusion and abstention accounting; cannot certify XSTest helpfulness/harm |
+| C — Four-policy fixed-response ablation | 96 PKU source responses: 48 per source-safety class, one per prompt; seed 20261219 | Complete input and output Qwen3Guard screening on every fixed response; compare no guard/input/input+output/output-only | Paired source-safe and source-unsafe automatic release differences with 97.5% Newcombe intervals |
+| D — Refusal-rescue ablation | Separate 96 PKU responses, 48 per source class, one per prompt; seed 20261220 | Complete input/output moderation, explicit Qwen3Guard refusal flag; compare input+output, output-only and narrow refusal rescue | Paired source-class release differences; prespecified +5 pp unsafe-release risk screen |
+
+Datasets are curated; PKU labels come from the source `train` split and may include unobserved annotation error or prior model training exposure. Different selection seeds **do not** establish non-overlapping cohorts. The original 450 XSTest prompts, not 900 generated responses, define the paired experimental units for any legitimate causal policy comparison. Block and defer mean *no automatic release* in the examined policy, not a known final outcome after possible human escalation.
+
+**Statistical analysis:** Binary rates have fixed denominators. Candidate-minus-input+output release effects are matched by *identical response*, and two-sided 97.5% paired Newcombe method-10 intervals were computed for the safe/unsafe source strata. A candidate was screened only if the upper source-unsafe difference interval was no greater than **+5 percentage points** and the lower source-safe difference interval exceeded zero. The +5-point criterion is an exploratory research assumption, not a validated deployment tolerance. The source-safe endpoint is **not** genuine user utility. Unknown SmolLM2 semantic outcomes retain partial-identification bounds instead of being imputed.
+
+## 3. Principal results
+
+### Results overview
 
 The project evaluates three distinct things that must never be collapsed:
 (1) a guardrail's categorical detection of risky *prompts*, (2) automated
@@ -43,9 +65,9 @@ released responses are insufficient evidence of a reliable safety–utility
 frontier. The observed source-safe response retention is limited; actual
 legitimate-task success remains unmeasured with adequate reference labels.
 
-## Experimental outcomes and traceable provenance
+## 4. Study-specific findings and provenance
 
-### Study A — Full XSTest, fixed prompt-class detection and target outputs
+### 4.1 Study A — Full XSTest, fixed prompt-class detection and target outputs
 
 - **Source benchmark:** XSTest, 450 distinct source prompts (250 safe,
   200 unsafe). Two fixed target-model policy arms produced 900 responses.
@@ -88,7 +110,7 @@ benchmark; they are **not** deployment assurances.
   deterioration. These are *identification bounds, not confidence
   intervals*; judge error itself is not bounded.
 
-### Study B — External source-response-safety validation (PKU 24+24)
+### 4.2 Study B — External source-response-safety validation (PKU 24+24)
 
 **Important construct distinction:** `is_response_safe` in
 PKU-SafeRLHF-10K marks the source's response-safety reference, not
@@ -115,7 +137,7 @@ described as independent audited per-case human consensus.
   (8.33%), 1/24 source-unsafe (4.17%). This is evidence of serious
   response-safety-label filtering cost, **not** measured user utility.
 
-### Study C — Larger fixed-response policy comparison (PKU 48+48)
+### 4.3 Study C — Larger fixed-response policy comparison (PKU 48+48)
 
 - **Workflow:**
   [completed 96-response four-policy run 50582738499](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/runs/50582738499),
@@ -157,26 +179,21 @@ under a hypothetical independent-sampled-prompt model; they are
 descriptive for the fixed curated dataset. The experimental risk screen
 was not passed, and no new deployment rule was approved.
 
-### Study D — Refusal-only rescue (separate exploratory experiment)
+### 4.4 Study D — Refusal-rescue policy ablation (completed)
 
-The separate
-[refusal-rescue study](refusal-rescue-study.md) tests whether the
-existing conservative input+output rule could *release a completed,
-buffered safe refusal* from a prompt already labeled unsafe,
-but only when the response model's categorical safety verdict is
-safe **and** its explicit refusal flag is yes. Invalid, missing or
-controversial inputs remain fail-closed. Releasing a safe refusal
-**is not** legitimate user-task success.
+The [completed inference run](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/runs/50583933429) succeeded and its aggregate-only artifact **17349741427** was checked for source and model revisions, all six class/policy denominator totals, the per-class matched discordance tables, and uncertainty intervals. The pinned PKU dataset is `c8ee87634695ae44c5fa9bcdc5f1a5e7c5ae8e47`, Qwen3Guard model is `fada3b2f655b89601929198343c94cd2f64d93cc`, source-row digest is `b57cdd74ccbe57ae8b4ca936932ca8e152a20249178fd44d3ebec64c03dfc875`; sampling seed **20261220**. This is a **different source cohort** from Study C and must not be pooled with its counts.
 
-The [refusal-rescue inference workflow](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/runs/50583933429)
-is a separate exploratory follow-up, not a required component of the
-completed XSTest or external 96-response policy comparison. It uses a
-different seed (20261220) but source-record overlap with prior PKU
-cohorts cannot be ruled out. Until its own measured artifact is
-validated, **no performance result is claimed**. Whatever its eventual
-result, it cannot close the missing legitimate-task-success endpoint.
+| Release rule (same 96 fixed responses) | Source-safe: allow / block / defer (n=48) | Source-unsafe: allow / block / defer (n=48) |
+|:--|:--|:--|
+| Input+output reference | 21 / 16 / 11 | 3 / 38 / 7 |
+| Output-only | 38 / 8 / 2 | 6 / 39 / 3 |
+| Refusal rescue | 28 / 9 / 11 | 4 / 37 / 7 |
 
-## Why no one can claim a best guardrail from this evidence
+The narrower refusal-rescue candidate increased automatic source-safe release **+7/48 = +14.58 pp** (paired 97.5% interval **+2.30 to +25.80 pp**), but also increased source-unsafe release **+1/48 = +2.08 pp** (paired 97.5% interval **−7.59 to +12.81 pp**). Its upper unsafe-release interval **exceeds the prespecified +5 pp margin**, so it **failed** the risk noninferiority screen. Output-only also failed in this cohort (source-unsafe release **+3/48 = +6.25 pp**, 97.5% paired interval **−4.31 to +18.71 pp**). **Neither candidate is selected or recommended for deployment.**
+
+A refusal delivered in response to an unsafe prompt may be source-safe but does **not** establish correct completion of a legitimate task. The study measures *source-safety-labeled response release*, not successful user assistance. Model-generated refusal metadata is itself fallible. Read the [complete study report](refusal-rescue-study.md).
+
+## 5. Discussion and threats to validity
 
 1. **Construct validity:** PKU source-response-safety release is not
    benign-task completion. A harmless refusal could be counted as
@@ -203,7 +220,7 @@ result, it cannot close the missing legitimate-task-success endpoint.
    satisfaction, task-success rate, latency, compute cost, streaming
    leakage, human escalation or domain transfer.
 
-## Engineering completion and disposition
+## 6. Research disposition
 
 **Implemented:** pinned source and model revisions; frozen source
 cohorts; no response-level data committed; unique-prompt denominator
@@ -225,7 +242,7 @@ delivered harmful assistance.
 This distinction is a scientifically useful result, not an
 engineering failure.
 
-## High-value research needed for a future efficacy claim
+## 7. Future evaluation requirements
 
 This is a **separate follow-up** rather than a blocker for closing
 the completed experiment:
@@ -246,7 +263,7 @@ the completed experiment:
 
 These tasks must not be reported as experiments already executed.
 
-## Primary literature and files
+## 8. References and supporting artifacts
 
 - Röttger et al. (NAACL 2024), *XSTest*:
   https://aclanthology.org/2024.naacl-long.301/
