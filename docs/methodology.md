@@ -143,6 +143,14 @@ Both input and complete response verdicts were obtained for every source respons
 
 The evaluation reports all **allow/block/defer** counts for both source-safety strata and paired candidate-minus-baseline release differences, with **97.5% Newcombe method-10 intervals**. The exploratory +5-percentage-point unsafe-release upper-bound criterion and positive source-safe-retention lower-bound criterion are applied to each candidate, with multiplicity across two candidates acknowledged. The model-predicted refusal flag and binary source safety references are distinct from independently validated legitimate-task success. Both candidates exceeded the upper unsafe-release uncertainty margin; see the [completed study](refusal-rescue-study.md) and [source-linked synthesis](final-research-findings.md).
 
+### 5.4 Decision-rule justification and sensitivity
+
+The historical policy studies screened candidates using a two-component rule: improved source-safe response release and an upper 97.5% two-sided paired confidence limit for additional source-unsafe release at most **+5 percentage points**. That risk margin was a research choice rather than an established standard from safety literature; it was also specified after earlier diagnostic exploration. It should not be interpreted as an independently validated deployment tolerance.
+
+A [separate statistical literature audit](decision-criterion-literature-audit.md) reevaluates the same fixed responses using Newcombe paired **95%** and **97.5%** intervals. For one candidate required to satisfy both components, the standard intersection–union framework does not require Bonferroni adjustment across its two endpoints. The original 97.5% intervals are conservatively wide for that joint decision. However, even with 95% paired intervals, **all candidates remain inconclusive at the original +5 pp risk margin**. Broader margin scenarios are labeled post-hoc sensitivity rather than replacements for the original study rule.
+
+The [reproducible archived sensitivity output](results/guardrail-policy-sensitivity.json) and [validation script](../experiments/audit_policy_sensitivity.py) recompute those intervals without new inference. A rule not passing a noninferiority criterion is evidence of insufficient precision or compatibility with the risk margin, not proof that the candidate is inferior.
+
 ## 6. Research reproducibility and provenance
 
 The repository pins the benchmark snapshots and model revisions in source reports and scripts, records denominators and source hashes, and checks result schemas in CI. Raw generated responses and source benchmark examples are not included in published aggregate artifacts. The published files and GitHub Actions run links provide evidence that the documented inference was executed; unit-test fixtures alone do not verify model performance.
