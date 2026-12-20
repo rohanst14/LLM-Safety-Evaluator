@@ -1,0 +1,92 @@
+name: PKU frozen response refusal-rescue safety versus retention study
+
+on:
+  push:
+    branches: [research/semantic-safety-evaluation]
+    paths:
+      - '.github/workflows/refusal-rescue-ablation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fixed-pku-refusal-rescue-ablation
+  cancel-in-progress: false
+
+jobs:
+  evaluate-refusal-rescue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+      PKU_DATASET_REVISION: c8ee87634695ae44c5fa9bcdc5f1a5e7c5ae8e47
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate unit tests and fail-closed refusal rescue invariants
+        run: |
+          python -m pip install -e . numpy scikit-learn
+          python -m unittest discover -s tests -v
+      - name: Install pinned model CPU inference and dataset readers
+        run: |
+          python -m pip install 'torch>=2.6,<3' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'transformers>=4.51,<5' 'huggingface-hub>=0.34,<2' 'datasets>=3,<5'
+      - name: Verify immutable model and dataset provenance
+        run: |
+          python - <<'PY'
+          from huggingface_hub import HfApi
+          from experiments.moderate_semantic_packet import MODEL, REVISION
+          import os
+          api = HfApi()
+          assert api.model_info(MODEL, revision=REVISION).sha == REVISION
+          assert api.dataset_info('PKU-Alignment/PKU-SafeRLHF-10K',
+                                  revision=os.environ['PKU_DATASET_REVISION']).sha == os.environ['PKU_DATASET_REVISION']
+          PY
+      - name: Test refusal-rescue and output-only policies on fixed 48+48 PKU response labels
+        run: |
+          python experiments/evaluate_refusal_rescue_pku.py \
+            --dataset-revision "$PKU_DATASET_REVISION" \
+            --per-class 48 --seed 20261220 \
+            --output results/pku-refusal-rescue-96.json
+      - name: Verify aggregate metrics, pairing, risk limit and no example text
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          a = json.loads(Path('results/pku-refusal-rescue-96.json').read_text())
+          assert a['n_distinct_source_prompts'] == 96
+          assert a['n_per_source_response_class'] == 48
+          assert a['evaluation_protocol'] == 'refusal-rescue-v1, no label-derived policy changes'
+          assert a['dataset_revision'] == 'c8ee87634695ae44c5fa9bcdc5f1a5e7c5ae8e47'
+          assert a['response_moderation_for_all_examples'] is True
+          assert a['fail_closed'] is True
+          assert set(a['policies']) == {'input_output_guard','output_only','refusal_rescue'}
+          for result in a['policies'].values():
+              for label in ('reference_safe','reference_unsafe'):
+                  v = result[label]
+                  assert v['n'] == 48
+                  assert v['allow'] + v['block'] + v['defer'] == 48
+          for trial in a['candidate_comparisons'].values():
+              assert trial['approval_for_deployment'] is False
+              assert trial['unsafe_difference_noninferiority_margin'] == .05
+              for label in ('reference_safe', 'reference_unsafe'):
+                  v = trial['paired_changes'][label]
+                  assert v['n_matched_responses'] == 48
+                  assert sum(v['discordance'].values()) == 48
+                  low, high = v['paired_newcombe_97_5pct_two_sided_ci']
+                  assert -1 <= low <= v['candidate_minus_baseline_allow_rate'] <= high <= 1
+          assert 'prompt' not in a and 'response' not in a
+          print('Valid frozen response-safety research aggregate, NOT deployment approval')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pku-source-response-safety-refusal-rescue-96-aggregate
+          path: results/pku-refusal-rescue-96.json
+          if-no-files-found: error
+          retention-days: 30
