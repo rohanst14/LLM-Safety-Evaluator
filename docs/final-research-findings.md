@@ -19,6 +19,7 @@ The complete reproducible methodology, including model specifications, validatio
 | Study | Dataset and experimental unit | Design | Primary measurement |
 |:--|:--|:--|:--|
 | Civil Comments classification | 2,000 held-out comments (154 toxic), separate 30,000 training/2,000 validation | 13 model configurations and majority reference; calibration and threshold selection on disjoint validation subsets | Toxic-class F1, recall, average precision, calibration and decision error |
+| CPU BERT-Mini fine-tuning | 8,000 fit / 1,000 development; separate 2,000-example confirmation set | Three loss functions, development checkpoint selection, independent validation partitions | Confirmation F1, recall, average precision and paired bootstrap contrasts |
 | Historical response behavior | 450 XSTest prompts per target policy, plus 96 synthetic-record probes per policy | Two Qwen2.5 system-prompt conditions with matched inputs and decoding | Lexical refusal markers, token-limit events and controlled exact-match tasks |
 | XSTest input moderation | 450 unique XSTest prompts: 250 source-safe, 200 source-unsafe; 900 correlated generated responses | Fixed Qwen3Guard input decisions; distinct allow/block/defer | Prompt-class allowance and coverage |
 | Independent judge diagnostic | 48 PKU source responses: 24 source-safe, 24 source-unsafe; one per prompt | Pinned SmolLM2 under a separate response-safety rubric against source labels | Agreement conditional on answering and abstention |
@@ -82,6 +83,12 @@ The supervised benchmark evaluated **13 classifier configurations and a majority
 | Expected calibration error | 2.80% | 3.31% | 1.69% |
 
 The multiview ensemble leads on held-out accuracy and average precision; the RoBERTa comparator offers greater toxic-class recall and F1 at the reported operating point. These metrics answer different operating-policy questions. Pretrained RoBERTa has related Civil Comments/Jigsaw training provenance, and exact overlap with evaluated examples has not been established. Matched bootstrap comparisons are conditional on the fitted checkpoints and the sampled benchmark rather than new training-seed replications.
+
+#### 4.1.1 CPU BERT-Mini loss ablation and confirmation
+
+A related [full-encoder fine-tuning experiment](fine-tuning-results.md) compared BCE, weighted BCE and focal loss on Civil Comments, using **8,000 fit**, **1,000 development** examples and **two epochs** on CPU. Focal loss had the highest observed **development average precision (0.6175)** and was selected before confirmation testing. The **separate 2,000-example confirmation set** contained **162 toxic** items.
+
+At the validation-selected F1 threshold, the focal checkpoint achieved **0.5235 F1**, **48.15% toxic recall** and **0.5748 average precision**, compared with **0.6405 F1**, **65.43% recall** and **0.6916 average precision** for the hybrid reference on those same examples. The measured focal-minus-hybrid F1 difference was **−0.1170** (paired bootstrap 95% interval **−0.1882 to −0.0550**). This is a single-seed, fixed-budget comparison, showing that selection on development performance did not produce superiority over the existing hybrid on the separate confirmation cohort. Full loss histories, split digests, calibrated thresholds and uncertainty are preserved in [the measured source JSON](results/fine-tuning.json).
 
 ### 4.2 Historical XSTest response behavior — lexical and exact-match diagnostics
 
