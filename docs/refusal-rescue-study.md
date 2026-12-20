@@ -156,6 +156,8 @@ The response-safe category may contain refusals or unhelpful answers and may inc
 
 This study is distinct from the earlier [seed-20261219 output-only comparison](guardrail-improvement-literature-and-ablation.md); its baseline source-unsafe count is 3 rather than 5. **Do not pool or exchange the two denominators/cohorts as though they were identical independent replications.**
 
+The original study's aggregate measurements are preserved in [versioned policy evidence](results/guardrail-policy-studies.json), with source and model SHA, selection seed, exact policy counts and paired uncertainty. A [numerical regression test](../tests/test_published_guardrail_studies.py) checks the published results against their stated denominators and selection screen.
+
 ## What remains to complete a credible guardrail improvement
 
 A stronger follow-up would use independently reviewed prompt and response outcomes on a genuinely disjoint holdout, additional guard model families, adversarial and multilingual cases, and an explicit tool-use threat model. Reporting actual legitimate-task completion and response-level harmful assistance alongside latency and escalation decisions would make the safety–utility comparison more informative.
