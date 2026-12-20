@@ -63,7 +63,10 @@ jobs:
             tests/test_llm_judge_analysis.py \
             src/llm_safety_evaluator/external_guard_analysis.py \
             experiments/evaluate_external_guard_pku.py \
-            tests/test_external_guard_analysis.py
+            tests/test_external_guard_analysis.py \
+            src/llm_safety_evaluator/guard_policy_comparison.py \
+            experiments/compare_external_guard_policies.py \
+            tests/test_guard_policy_comparison.py
       - name: Reproduce published unique-prompt guard decision analysis
         run: |
           python experiments/audit_published_input_guard.py
