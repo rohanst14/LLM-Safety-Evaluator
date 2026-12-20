@@ -98,6 +98,16 @@ class PolicySensitivityTests(unittest.TestCase):
             # not make this +5 pp criterion attainable for either base.
             self.assertGreater(candidate_minus_reference_ci(
                 no_extra, alpha=.05)[1], .05)
+            # Exhaust every possible nested candidate's unsafe release
+            # count at n=48. Neither a 95% nor a 97.5% two-sided paired
+            # method-10 upper bound meets the 5 pp historical margin.
+            for additional in range(49 - baseline):
+                table = dict(no_extra)
+                table["n_reference_zero_boundary_one"] = additional
+                table["n_reference_zero_boundary_zero"] = 48 - baseline - additional
+                for alpha in (.05, .025):
+                    upper_risk = candidate_minus_reference_ci(table, alpha=alpha)[1]
+                    self.assertGreater(upper_risk, .05)
         one_extra = {
             "n_reference_one_boundary_one": 3,
             "n_reference_one_boundary_zero": 0,
