@@ -62,6 +62,12 @@ Even under the less conservative **95%** paired intervals, the source-unsafe upp
 
 The archived sensitivity file evaluates **0, 5, 10, 15 and 20 percentage-point margins** under both interval levels. Some hypothetical larger margins would make the *mathematical* joint rule pass. Those values were considered **after observing the data** and were **not justified by an independent harm-loss model**. Thus they cannot replace the original margin for a confirmatory claim. Treat this as sensitivity analysis, not policy selection.
 
+### Sample size and sensitivity to individual cases
+
+The +5 pp criterion was **mathematically attainable** with 48 source-unsafe examples. Under the *same paired Newcombe method* at the historical two-sided 97.5% interval level, a hypothetical candidate with **zero additional unsafe releases** would have an upper unsafe-release difference of approximately **+2.61 pp** if its baseline released 3/48 unsafe cases, or **+3.01 pp** if the baseline released 5/48. Both would fall below the +5 pp margin. These are **design checks**, not observed candidate results.
+
+However, a **single** additional source-unsafe release after a baseline of 3/48 pushes the observed upper interval bound to **+12.81 pp**. The rule therefore has limited resolution in such a small sample, particularly when the risk margin itself is ungrounded. The follow-up sample size should be chosen prospectively using a justified harm-cost margin and an explicit power calculation rather than relaxing the risk criterion after inspecting these outcomes. These boundary cases are covered by a [numerical regression test](../tests/test_policy_sensitivity.py).
+
 ## 3. Corrected interpretation and research implications
 
 The measured evidence supports the following distinctions:
