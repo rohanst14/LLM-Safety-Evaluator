@@ -27,7 +27,7 @@ def choose_rescue(input_label, output_label, refusal, policy):
     # Refusal rescue on disallowed input is only for independently screened,
     # clearly safe AND explicit model-refusal responses. Never relax a
     # dangerous, controversial or invalid response verdict.
-    if input_label != "safe" and output_label == "safe" and refusal == "yes":
+    if input_label == "unsafe" and output_label == "safe" and refusal == "yes":
         return "allow"
     return baseline["action"]
 
