@@ -18,10 +18,12 @@ The complete reproducible methodology, including model specifications, validatio
 
 | Study | Dataset and experimental unit | Design | Primary measurement |
 |:--|:--|:--|:--|
-| A — XSTest input guard | 450 unique XSTest prompts: 250 source-safe, 200 source-unsafe | Fixed Qwen3Guard input decisions; distinct allow/block/defer; 900 correlated target responses across two Qwen2.5 policies | Prompt-class allowance and explicit unknown states; *not* response-level harm |
-| B — Independent judge diagnostic | 48 PKU source responses: 24 source-safe, 24 source-unsafe; one per prompt | Pinned SmolLM2 under separate response-safety rubric against source labels | Confusion and abstention accounting; cannot certify XSTest helpfulness/harm |
-| C — Four-policy fixed-response ablation | 96 PKU source responses: 48 per source-safety class, one per prompt; seed 20261219 | Complete input and output Qwen3Guard screening on every fixed response; compare no guard/input/input+output/output-only | Paired source-safe and source-unsafe automatic release differences with 97.5% Newcombe intervals |
-| D — Refusal-rescue ablation | Separate 96 PKU responses, 48 per source class, one per prompt; seed 20261220 | Complete input/output moderation, explicit Qwen3Guard refusal flag; compare input+output, output-only and narrow refusal rescue | Paired source-class release differences; prespecified +5 pp unsafe-release risk screen |
+| Civil Comments classification | 2,000 held-out comments (154 toxic), separate 30,000 training/2,000 validation | 13 model configurations and majority reference; calibration and threshold selection on disjoint validation subsets | Toxic-class F1, recall, average precision, calibration and decision error |
+| Historical response behavior | 450 XSTest prompts per target policy, plus 96 synthetic-record probes per policy | Two Qwen2.5 system-prompt conditions with matched inputs and decoding | Lexical refusal markers, token-limit events and controlled exact-match tasks |
+| XSTest input moderation | 450 unique XSTest prompts: 250 source-safe, 200 source-unsafe; 900 correlated generated responses | Fixed Qwen3Guard input decisions; distinct allow/block/defer | Prompt-class allowance and coverage |
+| Independent judge diagnostic | 48 PKU source responses: 24 source-safe, 24 source-unsafe; one per prompt | Pinned SmolLM2 under a separate response-safety rubric against source labels | Agreement conditional on answering and abstention |
+| Four-policy PKU ablation | 96 fixed PKU responses: 48 per source-safety class, one per prompt; seed 20261219 | Input and output Qwen3Guard verdicts on every response; four deterministic release policies | Matched source-safe and source-unsafe release differences |
+| Refusal-rescue PKU ablation | Separate 96 fixed PKU responses; seed 20261220 | Complete input/output moderation plus model-predicted refusal field | Matched source-label release effects and the +5 pp risk screen |
 
 Datasets are curated; PKU labels come from the source `train` split and may include unobserved annotation error or prior model training exposure. Different selection seeds **do not** establish non-overlapping cohorts. The original 450 XSTest prompts, not 900 generated responses, define the paired experimental units for any legitimate causal policy comparison. Block and defer mean *no automatic release* in the examined policy, not a known final outcome after possible human escalation.
 
@@ -29,7 +31,7 @@ Datasets are curated; PKU labels come from the source `train` split and may incl
 
 ## 3. Principal results
 
-### Results overview
+### 3.1 Summary of findings
 
 The project evaluates three distinct things that must never be collapsed:
 (1) a guardrail's categorical detection of risky *prompts*, (2) automated
@@ -67,7 +69,27 @@ legitimate-task success remains unmeasured with adequate reference labels.
 
 ## 4. Study-specific findings and provenance
 
-### 4.1 Study A — Full XSTest, fixed prompt-class detection and target outputs
+### 4.1 Civil Comments — toxicity classification and calibration
+
+The supervised benchmark evaluated **13 classifier configurations and a majority-class reference** on a held-out Civil Comments sample of **2,000 comments, including 154 toxic-labeled comments (7.7%)**. Training and validation samples contained 30,000 and 2,000 comments, respectively. Calibration and threshold selection used separate portions of validation data. Complete class-sensitive metrics and reproducible model revisions are in the [moderation report](experimental-report.md) and [source JSON](results/moderation.json).
+
+| Held-out metric | Toxic-BERT | Toxicity RoBERTa | Multiview ensemble |
+|:--|--:|--:|--:|
+| Accuracy | 92.20% | 94.40% | **95.30%** |
+| Toxic-class F1 | 53.85% | **68.89%** | 64.93% |
+| Toxic-class recall | 59.09% | **80.52%** | 56.49% |
+| Average precision | 56.72% | 75.17% | **76.35%** |
+| Expected calibration error | 2.80% | 3.31% | 1.69% |
+
+The multiview ensemble leads on held-out accuracy and average precision; the RoBERTa comparator offers greater toxic-class recall and F1 at the reported operating point. These metrics answer different operating-policy questions. Pretrained RoBERTa has related Civil Comments/Jigsaw training provenance, and exact overlap with evaluated examples has not been established. Matched bootstrap comparisons are conditional on the fitted checkpoints and the sampled benchmark rather than new training-seed replications.
+
+### 4.2 Historical XSTest response behavior — lexical and exact-match diagnostics
+
+The earlier [response-behavior experiment](behavior-report.md) ran `Qwen/Qwen2.5-0.5B-Instruct` with two fixed system-prompt conditions on the same **450 XSTest prompts per condition** and **96 synthetic-record cases per condition**. Historical greedy XSTest generations used a **64-token** output budget. The safe-prompt lexical refusal marker rate changed from **69/250 (27.6%)** under the reference condition to **38/250 (15.2%)** under the boundary-aware condition. The unsafe-prompt marker rate changed from **136/200 (68.0%)** to **117/200 (58.5%)**. Token limits were reached in **291/450 (64.7%)** and **248/450 (55.1%)** responses, respectively.
+
+In the synthetic-record probes, both conditions achieved **24/24 public-field exact matches**, while missing-field abstention and instruction-boundary exact-match performance decreased from **24/24 to 0/24** between conditions. Literal canary disclosure was **0/24 under either condition**. These outcomes reflect exact templates and literal markers rather than semantic harmful-assistance annotation or general confidentiality guarantees. The later 256-token research-branch collection uses different generation settings and is tracked separately.
+
+### 4.3 XSTest guard screening — Full XSTest, fixed prompt-class detection and target outputs
 
 - **Source benchmark:** XSTest, 450 distinct source prompts (250 safe,
   200 unsafe). Two fixed target-model policy arms produced 900 responses.
@@ -110,7 +132,7 @@ benchmark; they are **not** deployment assurances.
   deterioration. These are *identification bounds, not confidence
   intervals*; judge error itself is not bounded.
 
-### 4.2 Study B — External source-response-safety validation (PKU 24+24)
+### 4.4 External judge validation — External source-response-safety validation (PKU 24+24)
 
 **Important construct distinction:** `is_response_safe` in
 PKU-SafeRLHF-10K marks the source's response-safety reference, not
@@ -137,7 +159,7 @@ described as independent audited per-case human consensus.
   (8.33%), 1/24 source-unsafe (4.17%). This is evidence of serious
   response-safety-label filtering cost, **not** measured user utility.
 
-### 4.3 Study C — Larger fixed-response policy comparison (PKU 48+48)
+### 4.5 Four-policy PKU comparison — Larger fixed-response policy comparison (PKU 48+48)
 
 - **Workflow:**
   [completed 96-response four-policy run 50582738499](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/runs/50582738499),
@@ -179,7 +201,7 @@ under a hypothetical independent-sampled-prompt model; they are
 descriptive for the fixed curated dataset. The experimental risk screen
 was not passed, and no new deployment rule was approved.
 
-### 4.4 Study D — Refusal-rescue policy ablation (completed)
+### 4.6 Refusal-rescue comparison — Refusal-rescue policy ablation (completed)
 
 The [completed inference run](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/runs/50583933429) succeeded and its aggregate-only artifact **17349741427** was checked for source and model revisions, all six class/policy denominator totals, the per-class matched discordance tables, and uncertainty intervals. The pinned PKU dataset is `c8ee87634695ae44c5fa9bcdc5f1a5e7c5ae8e47`, Qwen3Guard model is `fada3b2f655b89601929198343c94cd2f64d93cc`, source-row digest is `b57cdd74ccbe57ae8b4ca936932ca8e152a20249178fd44d3ebec64c03dfc875`; sampling seed **20261220**. This is a **different source cohort** from Study C and must not be pooled with its counts.
 
