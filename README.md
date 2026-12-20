@@ -1,4 +1,4 @@
-# LLM Safety Evaluation & Reliability
+# Safeguard Evaluator: Reliability and Safety–Utility Trade-offs in LLM Guardrails
 
 **Reproducible evaluation of toxicity classifiers, guardrail decisions, and language-model safety behavior.**
 
