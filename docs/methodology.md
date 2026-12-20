@@ -1,6 +1,6 @@
 # Methodology
 
-This document describes the evaluation designs behind **Safeguard Evaluator: Reliability and Safety–Utility Trade-offs in LLM Guardrails**. It separates completed empirical measurements, statistical assumptions, and outcomes that the available labels cannot establish. The underlying experiment-specific protocols are linked in each section.
+The experiments are organized by dataset, evaluation unit, and measured outcome. This methodology describes the model configurations, sampling procedures, statistical comparisons, and assumptions used to interpret the results. Each study links to its implementation and detailed protocol.
 
 ## 1. Research objectives and measurement framework
 
@@ -155,6 +155,6 @@ Full experiments require the documented third-party checkpoints, dataset access,
 - **Statistical uncertainty:** Small matched samples, repeated/related prompts, model selection and multiple candidate policies restrict inferential claims. Descriptive intervals are not deployment guarantees.
 - **System realism:** Full-output screening assumes responses are buffered. Tool execution, streaming leakage, escalation, latency and operational risk require separate evaluation.
 
-**Supported conclusion:** The measured studies characterize classifier trade-offs, prompt-screening selectivity, fixed-response release decisions, and automated-evaluator reliability. They do **not** establish a guardrail that simultaneously reduces delivered actionable harmful assistance while preserving correct task completion.
+**Interpretation:** The experiments characterize classifier trade-offs, prompt-screening selectivity, response release decisions, and evaluator reliability. Establishing a joint improvement in harmful-assistance prevention and legitimate-task success requires independently validated response-level outcomes, which are a focus of the next evaluation phase.
 
 For the complete numbers in one place, use the [final research synthesis](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/final-research-findings.md).
