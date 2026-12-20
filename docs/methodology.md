@@ -127,6 +127,14 @@ Because the source-safe group may include safe refusals, neither this comparison
 
 **Evidence:** [96-response protocol and results](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/guardrail-improvement-literature-and-ablation.md) · [final study synthesis](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/final-research-findings.md) · [source-data validity audit](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/methodology-audit-2026-12-19.md).
 
+### 5.3 Refusal-rescue intervention and second fixed-response cohort
+
+A completed follow-up evaluated whether a narrow rescue policy could release an otherwise withheld **safe-labeled refusal**. The second source cohort used the same pinned PKU source snapshot and Qwen3Guard model, with **48 responses from each source-safety class, one response per unique prompt, and seed 20261220**. This differs from the seed-20261219 four-policy cohort; shared source prompts across the two selected cohorts have not been excluded.
+
+Both input and complete response verdicts were obtained for every source response. The model's response-specific `Refusal: Yes/No` output was also parsed. Three policies were evaluated against the same fixed answer: existing input+output screening, output-only screening, and `refusal_rescue`. The rescue rule preserves input+output screening by default, but when the input verdict is **unsafe**, allows a fully buffered response only if the output verdict is **safe** and the refusal flag is exactly **yes**. Missing, invalid or controversial required values are withheld. This policy does not authorize any pre-response tool action.
+
+The evaluation reports all **allow/block/defer** counts for both source-safety strata and paired candidate-minus-baseline release differences, with **97.5% Newcombe method-10 intervals**. The exploratory +5-percentage-point unsafe-release upper-bound criterion and positive source-safe-retention lower-bound criterion are applied to each candidate, with multiplicity across two candidates acknowledged. The model-predicted refusal flag and binary source safety references are distinct from independently validated legitimate-task success. Both candidates exceeded the upper unsafe-release uncertainty margin; see the [completed study](refusal-rescue-study.md) and [source-linked synthesis](final-research-findings.md).
+
 ## 6. Research reproducibility and provenance
 
 The repository pins the benchmark snapshots and model revisions in source reports and scripts, records denominators and source hashes, and checks result schemas in CI. Raw generated responses and source benchmark examples are not included in published aggregate artifacts. The published files and GitHub Actions run links provide evidence that the documented inference was executed; unit-test fixtures alone do not verify model performance.
