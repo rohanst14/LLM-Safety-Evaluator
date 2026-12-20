@@ -285,11 +285,13 @@ the completed experiment:
 
 These items define the next phase of evaluation and are tracked separately from the completed experiments.
 
-## Permanent aggregate evidence
+## 8. References and supporting artifacts
+
+### Permanent aggregate evidence
 
 The [machine-readable policy-study summary](results/guardrail-policy-studies.json) retains the two 96-response experiments' policy-by-class allow/block/defer counts, pinned source/model revisions, seed and source-row digests, paired 97.5% intervals and pass/fail screening decisions. It is a checked **derived aggregate summary**, with original inference and statistical-verification run IDs included for provenance. The source GitHub Actions artifacts remain the original execution records; the checked-in summary keeps these measurements accessible after their retention period. [Regression tests](../tests/test_published_guardrail_studies.py) validate the archived denominators, contrasts and threshold decisions.
 
-## 8. References and supporting artifacts
+### Literature and study documents
 
 - Röttger et al. (NAACL 2024), *XSTest*:
   https://aclanthology.org/2024.naacl-long.301/
