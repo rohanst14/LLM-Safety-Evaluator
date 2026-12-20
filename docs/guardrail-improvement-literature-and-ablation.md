@@ -150,6 +150,10 @@ The cross-checked measurements are also archived as [aggregate JSON](results/gua
 
 The [statistical literature and sensitivity review](decision-criterion-literature-audit.md) establishes that the historical +5 pp threshold was an exploratory assumption, and its 97.5% paired intervals were more conservative than a standard one-candidate intersection–union decision requires. Under the alternative two-sided **95%** paired interval, the unsafe-release upper limit remains **+13.39 percentage points**, still above +5 pp. The study therefore **does not establish noninferiority at the original margin**; it does not establish the candidate's actual risk increase exceeds that margin. The original study decisions and response counts remain unchanged in [archived source results](results/guardrail-policy-studies.json).
 
+### Feasibility of the original criterion
+
+The subsequent [paired-rule audit](decision-criterion-literature-audit.md) found that, with **5/48** unsafe responses released by the input+output baseline, a hypothetical nested policy with **no** additional unsafe releases still has a **+8.72 pp** two-sided 97.5% confidence upper bound for the release-rate difference. Thus the exploratory **+5 pp** upper-bound condition was **unattainable for this 48-response source-unsafe stratum**. The measured release differences remain correct; the screen should not be interpreted as a statistical demonstration of inferiority.
+
 ## Files and execution
 
 - [Policy module](../src/llm_safety_evaluator/guard_policy_comparison.py)
