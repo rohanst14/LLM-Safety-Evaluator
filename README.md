@@ -24,6 +24,7 @@ The studies distinguish between the safety of a prompt, the safety of a generate
 | [Research findings](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/final-research-findings.md) | Results, comparisons, uncertainty, and interpretation |
 | [Moderation benchmark](docs/experimental-report.md) | Classifier evaluation and calibration analysis |
 | [Response behavior study](docs/behavior-report.md) | Controlled response experiments |
+| [Fine-tuning study](docs/fine-tuning-results.md) | BERT-Mini loss ablation and held-out confirmation results |
 | [Interactive dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/) | Visual exploration of the published benchmark results |
 
 The expanded guardrail studies are available on the [research branch](https://github.com/rohanst14/LLM-Safety-Evaluator/tree/research/semantic-safety-evaluation), with the implementation and documentation collected in [PR #1](https://github.com/rohanst14/LLM-Safety-Evaluator/pull/1).
