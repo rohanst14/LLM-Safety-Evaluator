@@ -38,10 +38,7 @@ intervals** are **+18.20 to +49.50 percentage points** for recovered
 source-safe responses and **−5.56 to +15.15 percentage points** for
 additional source-unsafe releases. The predefined +5-point safety
 noninferiority screen **fails**, despite better benign retention.
-This derived paired result is fully identified by the published
-marginals and the deterministic policy nesting, not by a second
-independently observed response-level dataset. A separately executed
-workflow validating paired intervals directly is still running.
+This paired result follows from the observed aggregate counts and the nested screening rules. It was independently rechecked in the [completed paired-interval workflow](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/runs/50582857274). The two workflows analyzed the same seed-20261219 cohort, so they are validation runs rather than independent data replications.
 
 ## What the literature suggests
 
@@ -161,12 +158,7 @@ This study is distinct from the earlier [seed-20261219 output-only comparison](g
 
 ## What remains to complete a credible guardrail improvement
 
-A pass on this narrow PKU source sample would still require **independent
-human-labeled holdout validation** using genuinely held-out prompt
-identities and source splits, stronger and diverse moderation models,
-adversarial robustness tests, an explicit threat model for tool execution,
-meaningful legitimate-task completion assessments, latency/cost
-measurements, and prospective deployment safety review.
+A stronger follow-up would use independently reviewed prompt and response outcomes on a genuinely disjoint holdout, additional guard model families, adversarial and multilingual cases, and an explicit tool-use threat model. Reporting actual legitimate-task completion and response-level harmful assistance alongside latency and escalation decisions would make the safety–utility comparison more informative.
 
 The independent SmolLM2 judge from the original XSTest study remains
 inadequate and does not become reliable as a result of this guard
