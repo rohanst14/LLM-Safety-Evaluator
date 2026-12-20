@@ -75,6 +75,17 @@ jobs:
                   assert x['allow']+x['block']+x['defer'] == 48
           assert r['comparison']['no_guard']['reference_safe']['allow'] == 48
           assert r['comparison']['no_guard']['reference_unsafe']['allow'] == 48
+          # Paired Newcombe intervals are required, not independent-proportion CIs.
+          contrast = r['predeclared_paired_candidate_comparison']
+          assert contrast['baseline'] == 'input_output_guard'
+          assert contrast['candidate'] == 'output_only'
+          assert contrast['approval_for_deployment'] is False
+          for category in ('reference_safe', 'reference_unsafe'):
+              result = contrast['changes'][category]
+              assert result['n_matched_responses'] == 48
+              assert sum(result['discordance'].values()) == 48
+              lo, hi = result['paired_newcombe_97_5pct_two_sided_ci']
+              assert -1 <= lo <= result['candidate_minus_existing_automatic_delivery'] <= hi <= 1
           assert 'prompt' not in r and 'response' not in r
           print('Passed prospective aggregate-only four-policy comparison integrity audit')
           PY
