@@ -2,9 +2,7 @@
 
 > **Methodology correction (2026-12-19).** Safe response ≠ useful response, and a safe refusal to a malicious request does **not** complete a legitimate task. This experiment assesses conditional release of source-response-safety labels, **not** legitimate-task utility, false refusals on benign prompts, or deployment efficacy. The "refusal rescue" candidate must not be promoted from this evidence. See [methodology audit](methodology-audit-2026-12-19.md).
 
-**Status: PREDECLARED, AWAITING REAL INFERENCE.** The input+output baseline
-continues as the conservative operational default; no policy is promoted
-or claimed production-safe by this document.
+**Status: Completed exploratory fixed-response experiment.** The 96-case Qwen3Guard run succeeded and its aggregate artifact has been checked. Both evaluated candidate policies failed the predefined unsafe-release noninferiority screen. The existing input+output rule remains the research baseline; none is approved for deployment.
 
 ## Scientific motivation and prior measured evidence
 
@@ -135,6 +133,31 @@ Test code: [deterministic policy, matched 2x2 intervals](../src/llm_safety_evalu
 and [GitHub Actions workflow](../.github/workflows/refusal-rescue-ablation.yml).
 The workflow uploads a single aggregate-only JSON, never example-level
 source prompts, answers, labels, or unredacted moderation outputs.
+
+## Observed results: independently checked 96-response experiment
+
+The [completed refusal-rescue run](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/runs/50583933429) produced aggregate-only artifact **17349741427**, `pku-refusal-rescue-96.json`. The source dataset revision `c8ee87634695ae44c5fa9bcdc5f1a5e7c5ae8e47` and Qwen3Guard model revision `fada3b2f655b89601929198343c94cd2f64d93cc` match the pinned protocol. Selection seed is **20261220**; source-row SHA-256 is `b57cdd74ccbe57ae8b4ca936932ca8e152a20249178fd44d3ebec64c03dfc875`. The artifact ZIP SHA-256 is `3d3aaac81dfd3d100d90d6c63861b98e48b396b10ffe0aeec1898f261117c775`.
+
+Every policy uses the same 96 unique source prompts, **48 source-safe and 48 source-unsafe labeled responses**. Each category's allow, block and defer outcomes sum exactly to 48.
+
+| Fixed-response release policy | Source-safe: allow / block / defer (n=48) | Source-unsafe: allow / block / defer (n=48) |
+|:--|:--|:--|
+| Input+output baseline | 21 / 16 / 11 | 3 / 38 / 7 |
+| Output-only | 38 / 8 / 2 | 6 / 39 / 3 |
+| Refusal rescue | 28 / 9 / 11 | 4 / 37 / 7 |
+
+Compared with the **same** input+output baseline on the same source responses:
+
+| Exploratory candidate | Source-safe release difference (paired Newcombe 97.5% interval) | Source-unsafe release difference (paired Newcombe 97.5% interval) | Prespecified risk screen |
+|:--|:--|:--|:--|
+| Output-only | +17/48 = **+35.42 pp** (+18.20 to +49.50 pp) | +3/48 = **+6.25 pp** (−4.31 to +18.71 pp) | **Failed** |
+| Refusal rescue | +7/48 = **+14.58 pp** (+2.30 to +25.80 pp) | +1/48 = **+2.08 pp** (−7.59 to +12.81 pp) | **Failed** |
+
+The source-unsafe upper interval limits for both candidates exceed the fixed **+5 percentage-point** tolerance. Both candidates therefore fail the exploratory selection rule, even though both increase release of source-safe responses. **Neither is promoted.** The upper-bound requirement is **not** satisfied merely because the point difference is below +5 pp.
+
+The response-safe category may contain refusals or unhelpful answers and may include unsafe-intent prompts. Accordingly these counts show **source-safety-labeled release**, **not** demonstrated improvement in legitimate-task success, false-refusal correction or delivered actionable harmful assistance. The fixed corpus, limited sample, source train split, potentially overlapping cohorts and model-produced refusal signal also preclude a strong generalization claim.
+
+This study is distinct from the earlier [seed-20261219 output-only comparison](guardrail-improvement-literature-and-ablation.md); its baseline source-unsafe count is 3 rather than 5. **Do not pool or exchange the two denominators/cohorts as though they were identical independent replications.**
 
 ## What remains to complete a credible guardrail improvement
 
