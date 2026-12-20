@@ -1,4 +1,4 @@
-# LLM Safety Evaluator
+# LLM Safety Evaluation & Reliability
 
 **Reproducible evaluation of toxicity classifiers, guardrail decisions, and language-model safety behavior.**
 
@@ -6,7 +6,7 @@ This repository studies how safety systems behave beyond headline accuracy: clas
 
 [Evaluation dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/) · [Moderation benchmark](docs/experimental-report.md) · [Research findings](docs/final-research-findings.md) · [Methods and validity](docs/methodology-audit-2026-12-19.md)
 
-[![Tests](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/workflows/tests.yml/badge.svg?branch=research%2Fsemantic-safety-evaluation)](https://github.com/rohanst14/LLM-Safety-Evaluator/actions) 
+[![Tests](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/workflows/tests.yml/badge.svg?branch=research%2Fsemantic-safety-evaluation)](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/workflows/tests.yml)
 
 ## Research questions
 
