@@ -37,10 +37,13 @@ Python 3.10+ is recommended. The full experiments use the datasets and model che
 git clone https://github.com/rohanst14/LLM-Safety-Evaluator.git
 cd LLM-Safety-Evaluator
 python -m venv .venv
-# Activate the environment for your operating system.
-python -m pip install -e . -r requirements-research.txt
+# Linux/macOS: source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -e . numpy scikit-learn
 python -m unittest discover -s tests -v
 ```
+
+For model inference and full research runs, additionally install `python -m pip install -r requirements-research.txt`. The lightweight tests do not require downloading model weights.
 
 To explore the extended experiments, check out `research/semantic-safety-evaluation`. Each study includes its own execution instructions and model or dataset revisions.
 
