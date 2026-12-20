@@ -1,6 +1,6 @@
 # Research scope and outstanding validation
 
-This repository investigates **reliability** and **safety–utility trade-offs** in LLM moderation and safeguard evaluation. This roadmap distinguishes observed research results from open questions; it is not a list of completed deployment certifications.
+This roadmap summarizes the completed evaluation studies and identifies the next steps for studying guardrail reliability, response quality, and generalization.
 
 ## Implemented and evaluated
 
@@ -19,8 +19,6 @@ This repository investigates **reliability** and **safety–utility trade-offs**
 - **Generalization:** Evaluate model families, languages, difficult benign prompts, multi-turn attacks and distribution shift using disjoint prompts and controlled selection.
 - **Deployment relevance:** Separately assess tool-use permission boundaries, latency, streaming, overrides and escalation. An offline full-response filter does not protect a system from actions taken before output moderation.
 
-## Interpretation policy
+## Reporting practice
 
-A completed CI workflow establishes that a defined check or experiment ran successfully; it does **not** certify safety, semantic agreement or reproducibility outside the tested setup. Historical measured results are preserved, failures and negative findings are reported, and unmeasured outcomes are not inferred from proxy labels.
-
-The project is an evaluation research framework, **not a production-certified moderation service**.
+Each experiment links to its data, protocol, and validation run. Findings are interpreted in the context of the measured dataset and outcome definitions; open questions are tracked separately for future work.
