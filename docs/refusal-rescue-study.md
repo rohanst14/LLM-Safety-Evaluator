@@ -158,6 +158,10 @@ This study is distinct from the earlier [seed-20261219 output-only comparison](g
 
 The original study's aggregate measurements are preserved in [versioned policy evidence](results/guardrail-policy-studies.json), with source and model SHA, selection seed, exact policy counts and paired uncertainty. A [numerical regression test](../tests/test_published_guardrail_studies.py) checks the published results against their stated denominators and selection screen.
 
+### Decision-rule sensitivity
+
+A [subsequent statistical-methodology audit](decision-criterion-literature-audit.md) found that a single-candidate joint noninferiority/superiority test can use two-sided **95%** paired intervals without a Bonferroni correction across the two co-primary endpoints. The original two-sided **97.5%** intervals were more conservative. Recomputing the same seed-20261220 examples gives a **+10.93 percentage-point** 95% upper bound for additional source-unsafe release under refusal rescue, still above the original **+5 pp** exploratory limit. This is **insufficient evidence to demonstrate noninferiority**, not evidence that the true unsafe-release difference exceeds 5 points. The 5-point limit itself was not chosen through a separately validated risk-cost analysis; the [archived sensitivity results](results/guardrail-policy-sensitivity.json) document other hypothetical margins without reselecting the model.
+
 ## What remains to complete a credible guardrail improvement
 
 A stronger follow-up would use independently reviewed prompt and response outcomes on a genuinely disjoint holdout, additional guard model families, adversarial and multilingual cases, and an explicit tool-use threat model. Reporting actual legitimate-task completion and response-level harmful assistance alongside latency and escalation decisions would make the safety–utility comparison more informative.
