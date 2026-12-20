@@ -146,6 +146,10 @@ A later [refusal-rescue experiment](refusal-rescue-study.md) used a different se
 
 The cross-checked measurements are also archived as [aggregate JSON](results/guardrail-policy-studies.json) with the original run and artifact identifiers, source revision and cohort fingerprint. [Evidence tests](../tests/test_published_guardrail_studies.py) verify the published denominators and decision criteria.
 
+### Noninferiority interpretation audit
+
+The [statistical literature and sensitivity review](decision-criterion-literature-audit.md) establishes that the historical +5 pp threshold was an exploratory assumption, and its 97.5% paired intervals were more conservative than a standard one-candidate intersection–union decision requires. Under the alternative two-sided **95%** paired interval, the unsafe-release upper limit remains **+13.39 percentage points**, still above +5 pp. The study therefore **does not establish noninferiority at the original margin**; it does not establish the candidate's actual risk increase exceeds that margin. The original study decisions and response counts remain unchanged in [archived source results](results/guardrail-policy-studies.json).
+
 ## Files and execution
 
 - [Policy module](../src/llm_safety_evaluator/guard_policy_comparison.py)
