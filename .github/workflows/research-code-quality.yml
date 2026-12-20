@@ -69,10 +69,14 @@ jobs:
             tests/test_guard_policy_comparison.py \
             src/llm_safety_evaluator/refusal_rescue.py \
             experiments/evaluate_refusal_rescue_pku.py \
-            tests/test_refusal_rescue.py
+            tests/test_refusal_rescue.py \
+            src/llm_safety_evaluator/policy_sensitivity.py \
+            experiments/audit_policy_sensitivity.py \
+            tests/test_policy_sensitivity.py
       - name: Reproduce published unique-prompt guard decision analysis
         run: |
           python experiments/audit_published_input_guard.py
+          python experiments/audit_policy_sensitivity.py
           python - <<'PY'
           import json
           from pathlib import Path
