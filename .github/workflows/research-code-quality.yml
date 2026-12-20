@@ -5,6 +5,11 @@ on:
     branches: [research/semantic-safety-evaluation]
     paths:
       - '.github/workflows/research-code-quality.yml'
+      - 'src/llm_safety_evaluator/policy_sensitivity.py'
+      - 'experiments/audit_policy_sensitivity.py'
+      - 'tests/test_policy_sensitivity.py'
+      - 'docs/results/guardrail-policy-studies.json'
+      - 'docs/results/guardrail-policy-sensitivity.json'
   pull_request:
 
 permissions:
