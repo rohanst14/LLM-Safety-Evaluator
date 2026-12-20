@@ -228,6 +228,12 @@ A [review of the noninferiority and paired-testing literature](decision-criterio
 
 With 95% two-sided Newcombe intervals, the **upper** additional source-unsafe release limits are **+13.39 pp** for the seed-20261219 output-only candidate, **+16.75 pp** for seed-20261220 output-only, and **+10.93 pp** for seed-20261220 refusal rescue. All three still exceed the **original** +5 pp exploratory margin. These results mean that noninferiority **was not demonstrated under the proposed margin**, rather than proving each candidate is inferior. Wider post-hoc hypothetical margins are included to show sensitivity, not used to promote a policy. The PKU endpoints remain source-response-safety-labeled release rates, separate from verified harmful assistance and legitimate-task success.
 
+### Decision-rule feasibility and corrected conclusion
+
+An additional [statistical-methodology audit](decision-criterion-literature-audit.md) found that the original **+5-percentage-point** unsafe-release bound was **infeasible** in the two 48-unsafe-response PKU cohorts when comparing these nested screening rules at the observed baseline unsafe-release counts (3/48 and 5/48). Even a hypothetical candidate releasing **no additional unsafe responses** has a two-sided **97.5% paired Newcombe upper bound of +9.41 pp** or **+8.72 pp**, respectively; both exceed +5 pp. The two-sided **95% paired alternative** also gives upper bounds above +5 pp. The numerical regression test enumerates every nested candidate-only release count and confirms that none passes the original +5 pp constraint at these baselines.
+
+This corrects the interpretation of the historical `passes_exploratory_screen=False` flags. They remain correctly computed from the original rule, but **do not provide evidence that either candidate's true unsafe-release rate is unacceptably worse**. At this sample size, the rule cannot discriminate an unchanged-risk nested candidate from one with additional unsafe releases. The measured release counts, model inference and source labels remain valid; a new risk margin and sample size would have to be justified *before* a separate confirmatory study. The 5-point exploratory margin should not be treated as an externally established safeguard standard.
+
 ## 5. Discussion and threats to validity
 
 1. **Construct validity:** PKU source-response-safety release is not
