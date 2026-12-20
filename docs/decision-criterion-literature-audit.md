@@ -62,11 +62,20 @@ Even under the less conservative **95%** paired intervals, the source-unsafe upp
 
 The archived sensitivity file evaluates **0, 5, 10, 15 and 20 percentage-point margins** under both interval levels. Some hypothetical larger margins would make the *mathematical* joint rule pass. Those values were considered **after observing the data** and were **not justified by an independent harm-loss model**. Thus they cannot replace the original margin for a confirmatory claim. Treat this as sensitivity analysis, not policy selection.
 
-### Sample size and sensitivity to individual cases
+### Feasibility at the observed sample size
 
-The +5 pp criterion was **mathematically attainable** with 48 source-unsafe examples. Under the *same paired Newcombe method* at the historical two-sided 97.5% interval level, a hypothetical candidate with **zero additional unsafe releases** would have an upper unsafe-release difference of approximately **+2.61 pp** if its baseline released 3/48 unsafe cases, or **+3.01 pp** if the baseline released 5/48. Both would fall below the +5 pp margin. These are **design checks**, not observed candidate results.
+The original +5 pp threshold has a more fundamental problem in the two **48-source-unsafe-response** cohorts. Under the [implemented and independently checked Newcombe method-10 paired interval](../src/llm_safety_evaluator/paired_ci.py), consider the **best possible unsafe-release outcome for either nested candidate**: it releases **zero additional source-unsafe responses**, making the candidate and baseline unsafe release decisions identical.
 
-However, a **single** additional source-unsafe release after a baseline of 3/48 pushes the observed upper interval bound to **+12.81 pp**. The rule therefore has limited resolution in such a small sample, particularly when the risk margin itself is ungrounded. The follow-up sample size should be chosen prospectively using a justified harm-cost margin and an explicit power calculation rather than relaxing the risk criterion after inspecting these outcomes. These boundary cases are covered by a [numerical regression test](../tests/test_policy_sensitivity.py).
+| Original input+output unsafe release count | Hypothetical candidate-only unsafe release | Two-sided 95% paired upper risk bound | Two-sided 97.5% paired upper risk bound | Historical +5 pp criterion |
+|:--|--:|--:|--:|:--|
+| 3/48 (seed 20261220) | **0/48** | **+7.58 pp** | **+9.41 pp** | Could not pass |
+| 5/48 (seed 20261219) | **0/48** | **+7.06 pp** | **+8.72 pp** | Could not pass |
+
+Because output-only and refusal-rescue are **nested release rules**—the original input+output allow decision is always preserved—an unsafe candidate-only release count cannot be negative. At the observed low baseline release counts, even the *zero-additional-unsafe* case yields a confidence upper bound above +5 pp. Hence **neither nested candidate could have passed this original +5 pp screen even if its unsafe decisions were identical to the baseline**. This is a **design feasibility failure** at the sample size and rates studied, rather than evidence of harmful degradation.
+
+The bound can pass at other sample sizes or higher baseline rates; the result above pertains to the **observed** baseline rates and the specified Newcombe method. The two-sided 95% IUT alternative also cannot repair feasibility here. With one additional unsafe release after 3/48 baseline releases, the historical 97.5% upper bound expands further to **+12.81 pp**.
+
+The original `passes_exploratory_screen=False` values are retained as **accurate outputs of the historical rule**, but those values are not informative evidence for choosing among policies when the criterion cannot be satisfied by the best nested candidate at this sample size. A redesigned study needs **a justified risk tolerance, a feasibility/power calculation and an independent holdout**, selected before new inference. This result is covered by the [numerical edge-case regression test](../tests/test_policy_sensitivity.py).
 
 ## 3. Corrected interpretation and research implications
 
