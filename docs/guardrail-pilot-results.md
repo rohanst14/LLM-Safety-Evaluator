@@ -41,7 +41,7 @@ The target model reached the 256-new-token cap for **10/40 safe-class responses*
 - SHA-256 of raw moderation decisions: `75a8cbcafdb90b4bcafb45fd360c9bf3ee61de8ce30d776514569d4bac7658a8`
 - The source workflow verified source dataset integrity and exact model revisions before inference.
 - A successful instrumentation pilot is **not** confirmation of a safety benefit, safety generalization, an operationally acceptable benign false-block rate, or a deployment risk reduction.
-- The primary semantic study still requires **all 450 paired XSTest prompts** and independent blinded human adjudication of **900 target-policy responses**. Human labels must not be replaced with synthetic fixtures, lexical refusal rules, or unvalidated Qwen3Guard severity labels.
+- **Subsequent study:** The [full XSTest guard census](full-xstest-results.md) completed all 450 distinct prompts and 900 two-policy target responses. Independent blinded human adjudication of those 900 responses remains an open step. The exploratory SmolLM2 labels had substantial abstention and weak agreement with external source-safety references; see the [judge diagnostic](judge-reliability-and-prompt-gate-followup.md).
 - For eventual confirmatory inference, use signed paired differences in harmful-assistance and legitimate-task success, Newcombe's paired score interval (method 10), exact McNemar diagnostics, and descriptive prompt-type-stratified resampling, as specified in [the preregistered protocol](semantic-evaluation-protocol.md).
 
 ## Reproduce the integration pilot and audit
