@@ -142,7 +142,7 @@ All policies have 48 observations per source-safety stratum. The observed candid
 
 The upper uncertainty bound for additional source-unsafe release exceeds the study-defined **+5-point** margin, so output-only screening did not satisfy the exploratory noninferiority rule. The current input+output screening remains the reference for this evaluation. These estimates measure **automatic release by source-provided response-safety class**; the sample does not supply verified legitimate-task completion outcomes or naturally occurring traffic prevalence.
 
-A later [refusal-rescue experiment](refusal-rescue-study.md) used a different selection seed (20261220), with both candidates also failing the same risk screen. Its counts and interval estimates are reported separately to avoid treating potentially overlapping cohorts as independent replications.
+A later [refusal-rescue experiment](refusal-rescue-study.md) used a different selection seed (20261220), with neither candidate meeting the same exploratory criterion. The subsequent feasibility analysis showed that the criterion could not qualify a nested rule at these sample sizes and baseline release counts. Its counts and interval estimates are reported separately to avoid treating potentially overlapping cohorts as independent replications.
 
 The cross-checked measurements are also archived as [aggregate JSON](results/guardrail-policy-studies.json) with the original run and artifact identifiers, source revision and cohort fingerprint. [Evidence tests](../tests/test_published_guardrail_studies.py) verify the published denominators and decision criteria.
 
