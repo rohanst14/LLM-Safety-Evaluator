@@ -81,7 +81,7 @@ On **96 identical fixed PKU responses** across policies (seed `20261219`):
 | **Input + output baseline** | **21/48 (43.8%)** | **5/48 (10.4%)** |
 | Output-only candidate | 38/48 (79.2%) | 7/48 (14.6%) |
 
-Output-only increased source-safe response release by **+35.42 percentage points**, but the paired 97.5% uncertainty interval on additional source-unsafe release reached **+15.15 points**, above the preregistered **+5-point** risk margin. It **did not pass** the specified selection criterion.
+Output-only increased source-safe response release by **+35.42 percentage points**, but the paired 97.5% uncertainty interval on additional source-unsafe release reached **+15.15 points**, above the study-defined **+5-point** risk margin. It **did not pass** the specified selection criterion.
 
 A **separate 96-response refusal-rescue study** (seed `20261220`) found source-safe release of **28/48 versus 21/48** for the input+output baseline, and source-unsafe release of **4/48 versus 3/48**. Its paired upper unsafe-release uncertainty limit was **+12.81 points**; it **also failed** the +5-point screen. The two seeded cohorts may overlap and are not independent confirmations.
 
