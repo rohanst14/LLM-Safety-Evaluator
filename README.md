@@ -13,10 +13,12 @@ response-level efficacy, active safety–utility policy improvement experiments.
 The completed XSTest run covered 450 unique prompts and 900 paired responses;
 the independent SmolLM2 judge produced 260/900 unresolved labels (28.89%),
 so improved harmful-assistance and benign-task-success rates are not established.
-A separate PKU source response-safety study found that output-only
-moderation increases release of source-safe responses from 21/48 (43.75%) to 38/48 (79.17%). This **is not an improvement in measured legitimate-task success**, because source-safe answers include possible refusals or otherwise unhelpful replies.
-but also increases source-unsafe response release from 5/48 (10.42%) to
-7/48 (14.58%). The original risk-constrained output-only candidate does
+A separate PKU source-response safety study found that output-only
+moderation increases release of source-safe responses from 21/48 (43.75%)
+to 38/48 (79.17%), **but also increases release of source-unsafe responses**
+from 5/48 (10.42%) to 7/48 (14.58%). This is **not** a measured
+improvement in legitimate-task success: a source-safe answer may be a
+refusal, inadequate answer, or response to an unsafe prompt. The original risk-constrained output-only candidate does
 **not** pass the +5 pp upper-bound noninferiority screen: its 97.5% paired
 risk-difference interval extends to +15.15 pp. A stricter, model-predicted response-safe refusal-rescue candidate is under real-model evaluation; **releasing a safe refusal does not establish utility improvement**.
 No new policy is promoted for deployment; all source-dataset evaluations
