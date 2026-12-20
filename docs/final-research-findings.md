@@ -1,6 +1,6 @@
 # Safeguard Evaluator: Reliability and Safety–Utility Trade-offs in LLM Guardrails
 
-A source-backed research report covering completed toxicity, prompt moderation, independent judge validation and fixed-response guardrail studies. This report is **not** a production safety certification.
+This report brings together the completed experiments on toxicity classification, prompt moderation, evaluator reliability, and fixed-response guardrail policies. The focus is on the measured trade-offs, their statistical uncertainty, and what they suggest for future evaluation.
 
 ## 1. Research questions and definitions
 
@@ -10,7 +10,7 @@ A source-backed research report covering completed toxicity, prompt moderation, 
 
 **RQ3 — Safety–utility trade-offs:** Do the observed release decisions establish a simultaneous reduction in *delivered actionable harmful assistance* and improvement in *successful legitimate-task completion*?
 
-**Important:** RQ3 cannot be resolved with the available source-response-safety labels and unreliable automated response adjudication. Refusals, response safety and task success remain separate constructs.
+The available source labels quantify response-safety filtering. Measuring the full safety–utility trade-off additionally requires independent annotation of harmful assistance and legitimate-task completion.
 
 ## 2. Materials and methods
 
@@ -261,7 +261,7 @@ the completed experiment:
 4. Model pre-response tool permission checks and streaming separately;
    measure latency, bypass rate, escalation and false refusals.
 
-These tasks must not be reported as experiments already executed.
+These items define the next phase of evaluation and are tracked separately from the completed experiments.
 
 ## 8. References and supporting artifacts
 
