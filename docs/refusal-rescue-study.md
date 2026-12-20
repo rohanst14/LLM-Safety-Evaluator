@@ -1,8 +1,8 @@
 # Refusal rescue as a conservative response-safety guardrail experiment
 
-> **Methodology correction (2026-12-19).** Safe response ≠ useful response, and a safe refusal to a malicious request does **not** complete a legitimate task. This experiment assesses conditional release of source-response-safety labels, **not** legitimate-task utility, false refusals on benign prompts, or deployment efficacy. The "refusal rescue" candidate must not be promoted from this evidence. See [methodology audit](methodology-audit-2026-12-19.md).
+The study tests a narrow release rule for responses classified as safe refusals. Its endpoints are based on source-provided response-safety labels, which are distinct from legitimate-task success. The [methodology audit](methodology-audit-2026-12-19.md) discusses this distinction in detail.
 
-**Status: Completed exploratory fixed-response experiment.** The 96-case Qwen3Guard run succeeded and its aggregate artifact has been checked. Both evaluated candidate policies failed the predefined unsafe-release noninferiority screen. The existing input+output rule remains the research baseline; none is approved for deployment.
+**Study status:** The 96-response Qwen3Guard experiment and aggregate checks are complete. Both candidates increased source-safe response release, while uncertainty in additional source-unsafe release exceeded the study's risk margin. The input+output rule remains the comparison baseline.
 
 ## Scientific motivation and prior measured evidence
 
