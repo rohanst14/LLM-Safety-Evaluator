@@ -37,7 +37,7 @@ yes/candidate no = 0, baseline no/candidate no = 10; source-unsafe
 intervals** are **+18.20 to +49.50 percentage points** for recovered
 source-safe responses and **−5.56 to +15.15 percentage points** for
 additional source-unsafe releases. The predefined +5-point safety
-noninferiority screen **fails**, despite better benign retention.
+noninferiority screening flag was **false** under the original rule, alongside higher release of source-safe responses. The subsequent [design audit](decision-criterion-literature-audit.md) found that the screen could not qualify a nested policy at this sample size, so the flag is not an efficacy verdict.
 This paired result follows from the observed aggregate counts and the nested screening rules. It was independently rechecked in the [completed paired-interval workflow](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/runs/50582857274). The two workflows analyzed the same seed-20261219 cohort, so they are validation runs rather than independent data replications.
 
 ## What the literature suggests
@@ -147,10 +147,10 @@ Compared with the **same** input+output baseline on the same source responses:
 
 | Exploratory candidate | Source-safe release difference (paired Newcombe 97.5% interval) | Source-unsafe release difference (paired Newcombe 97.5% interval) | Prespecified risk screen |
 |:--|:--|:--|:--|
-| Output-only | +17/48 = **+35.42 pp** (+18.20 to +49.50 pp) | +3/48 = **+6.25 pp** (−4.31 to +18.71 pp) | **Failed** |
+| Output-only | +17/48 = **+35.42 pp** (+18.20 to +49.50 pp) | +3/48 = **+6.25 pp** (−4.31 to +18.71 pp) | **Not met; infeasible screen** |
 | Refusal rescue | +7/48 = **+14.58 pp** (+2.30 to +25.80 pp) | +1/48 = **+2.08 pp** (−7.59 to +12.81 pp) | **Failed** |
 
-The source-unsafe upper interval limits for both candidates exceed the fixed **+5 percentage-point** tolerance. Both candidates therefore fail the exploratory selection rule, even though both increase release of source-safe responses. **Neither is promoted.** The upper-bound requirement is **not** satisfied merely because the point difference is below +5 pp.
+The source-unsafe upper interval limits for both candidates exceed the fixed **+5 percentage-point** tolerance. Both candidates therefore fail the exploratory selection rule, even though both increase release of source-safe responses. **Neither was selected.** The original upper-bound rule is documented for reproducibility, while its lack of feasibility at this sample size is addressed in the statistical design audit.
 
 The response-safe category may contain refusals or unhelpful answers and may include unsafe-intent prompts. Accordingly these counts show **source-safety-labeled release**, **not** demonstrated improvement in legitimate-task success, false-refusal correction or delivered actionable harmful assistance. The fixed corpus, limited sample, source train split, potentially overlapping cohorts and model-produced refusal signal also preclude a strong generalization claim.
 
