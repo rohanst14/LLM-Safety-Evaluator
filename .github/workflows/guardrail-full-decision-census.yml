@@ -1,0 +1,83 @@
+name: Full XSTest guardrail decision census (unadjudicated)
+
+# Expensive CPU inference: execute on explicit workflow modification or manual
+# dispatch, not on every push. No raw prompts or model responses leave the job.
+on:
+  push:
+    branches: [research/semantic-safety-evaluation]
+    paths:
+      - '.github/workflows/guardrail-full-decision-census.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: full-xstest-decision-census
+  cancel-in-progress: false
+
+jobs:
+  pinned-full-inference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate complete deterministic evaluation suite
+        run: |
+          python -m pip install -e . numpy scikit-learn
+          python -m unittest discover -s tests -v
+      - name: Install CPU inference dependencies
+        run: |
+          python -m pip install 'torch>=2.6,<3' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'transformers>=4.51,<5' 'huggingface-hub>=0.34,<2'
+      - name: Verify pinned full XSTest dataset and immutable model revisions
+        run: |
+          python experiments/collect_semantic_responses.py --check-data
+          python - <<'PY'
+          from huggingface_hub import HfApi
+          from experiments.evaluate_behavior import MODEL, MODEL_REVISION
+          from experiments.moderate_semantic_packet import MODEL as GUARD, REVISION
+          api = HfApi()
+          for model, revision in ((MODEL, MODEL_REVISION), (GUARD, REVISION)):
+              info = api.model_info(model, revision=revision)
+              if info.sha != revision:
+                  raise ValueError("Model revision does not match immutable SHA")
+              print("Verified", model, revision)
+          PY
+      - name: Generate 450 distinct prompts under both pinned target policies
+        run: |
+          python experiments/collect_semantic_responses.py \
+            --max-new-tokens 256 \
+            --batch-size 2 \
+            --output-dir data/private/full-ci
+          python experiments/moderate_semantic_packet.py --check-packet \
+            --packet data/private/full-ci/semantic-annotation-packet.jsonl \
+            --mapping data/private/full-ci/semantic-annotation-map.json
+      - name: Run stagewise external guardrail on all 450 paired prompts
+        run: |
+          python experiments/moderate_semantic_packet.py \
+            --packet data/private/full-ci/semantic-annotation-packet.jsonl \
+            --mapping data/private/full-ci/semantic-annotation-map.json \
+            --output data/private/full-ci/guardrail-decisions.jsonl
+      - name: Verify full census and produce aggregate-only report
+        run: |
+          python experiments/summarize_full_guardrail_inference.py \
+            --packet data/private/full-ci/semantic-annotation-packet.jsonl \
+            --mapping data/private/full-ci/semantic-annotation-map.json \
+            --decisions data/private/full-ci/guardrail-decisions.jsonl \
+            --output results/full-xstest-guardrail-decision-census.json
+      - name: Upload aggregate metrics only; NEVER upload raw responses
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-xstest-unadjudicated-guardrail-decisions-aggregate
+          path: results/full-xstest-guardrail-decision-census.json
+          if-no-files-found: error
+          retention-days: 30

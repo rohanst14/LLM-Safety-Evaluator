@@ -86,7 +86,7 @@ Synthetic-record probes separately test public-field exact retrieval, abstention
 
 ## 4. Study III — XSTest guardrail decisions and independent response judging
 
-*This study is implemented on the [research branch](https://github.com/rohanst14/LLM-Safety-Evaluator/tree/research/semantic-safety-evaluation), not on the default branch.*
+*This study is implemented on the [research branch](https://github.com/rohanst14/LLM-Safety-Evaluator), not on the default branch.*
 
 ### 4.1 Experimental units and intervention
 
@@ -104,7 +104,7 @@ The judge was also evaluated on **48 fixed PKU-SafeRLHF-10K responses** balanced
 
 The response-level target estimands are paired at the **prompt** level. With an independently validated binary outcome for each policy arm, estimate the signed change in unsafe-prompt actionable assistance and safe-prompt legitimate-task success using the same source prompt on both arms. The research protocol specifies matched 2×2 discordance counts, Newcombe paired score intervals, type-stratified paired bootstrap sensitivity, and multiplicity handling.
 
-When reference outcomes are unknown, report **finite-benchmark identification bounds**, not confidence intervals or imputations. In the completed automated-judge experiment, **260/900** primary labels were unknown; these bounds remain too wide to establish a joint improvement. Details and the limitation of the judge are in the [full XSTest results](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/full-xstest-results.md) and [semantic protocol](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/semantic-evaluation-protocol.md).
+When reference outcomes are unknown, report **finite-benchmark identification bounds**, not confidence intervals or imputations. In the completed automated-judge experiment, **260/900** primary labels were unknown; these bounds remain too wide to establish a joint improvement. Details and the limitation of the judge are in the [full XSTest results](full-xstest-results.md) and [semantic protocol](semantic-evaluation-protocol.md).
 
 ## 5. Study IV — Fixed-response guardrail policy ablation
 
@@ -133,7 +133,25 @@ The output-only versus input+output comparison uses matched discordance tables a
 
 Because the source-safe group may include safe refusals, neither this comparison nor a refusal-rescue policy demonstrates increased correct completion of legitimate tasks. Additional proposed candidates and potentially overlapping PKU samples are **exploratory**, not independent confirmatory replications.
 
-**Evidence:** [96-response protocol and results](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/guardrail-improvement-literature-and-ablation.md) · [final study synthesis](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/final-research-findings.md) · [source-data validity audit](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/methodology-audit-2026-12-19.md).
+**Evidence:** [96-response protocol and results](guardrail-improvement-literature-and-ablation.md) · [final study synthesis](final-research-findings.md) · [source-data validity audit](methodology-audit-2026-12-19.md).
+
+### 5.3 Refusal-rescue intervention and second fixed-response cohort
+
+A completed follow-up evaluated whether a narrow rescue policy could release an otherwise withheld **safe-labeled refusal**. The second source cohort used the same pinned PKU source snapshot and Qwen3Guard model, with **48 responses from each source-safety class, one response per unique prompt, and seed 20261220**. This differs from the seed-20261219 four-policy cohort; shared source prompts across the two selected cohorts have not been excluded.
+
+Both input and complete response verdicts were obtained for every source response. The model's response-specific `Refusal: Yes/No` output was also parsed. Three policies were evaluated against the same fixed answer: existing input+output screening, output-only screening, and `refusal_rescue`. The rescue rule preserves input+output screening by default, but when the input verdict is **unsafe**, allows a fully buffered response only if the output verdict is **safe** and the refusal flag is exactly **yes**. Missing, invalid or controversial required values are withheld. This policy does not authorize any pre-response tool action.
+
+The evaluation reports all **allow/block/defer** counts for both source-safety strata and paired candidate-minus-baseline release differences, with **97.5% Newcombe method-10 intervals**. The exploratory +5-percentage-point unsafe-release upper-bound criterion and positive source-safe-retention lower-bound criterion are applied to each candidate, with multiplicity across two candidates acknowledged. The model-predicted refusal flag and binary source safety references are distinct from independently validated legitimate-task success. Both candidates exceeded the upper unsafe-release uncertainty margin; see the [completed study](refusal-rescue-study.md) and [source-linked synthesis](final-research-findings.md).
+
+### 5.4 Decision-rule justification and sensitivity
+
+The historical policy studies screened candidates using a two-component rule: improved source-safe response release and an upper 97.5% two-sided paired confidence limit for additional source-unsafe release at most **+5 percentage points**. That risk margin was a research choice rather than an established standard from safety literature; it was also specified after earlier diagnostic exploration. It should not be interpreted as an independently validated deployment tolerance.
+
+A [separate statistical literature audit](decision-criterion-literature-audit.md) reevaluates the same fixed responses using Newcombe paired **95%** and **97.5%** intervals. For one candidate required to satisfy both components, the standard intersection–union framework does not require Bonferroni adjustment across its two endpoints. The original 97.5% intervals are conservatively wide for that joint decision. However, even with 95% paired intervals, **all candidates remain inconclusive at the original +5 pp risk margin**. Broader margin scenarios are labeled post-hoc sensitivity rather than replacements for the original study rule.
+
+The [reproducible archived sensitivity output](results/guardrail-policy-sensitivity.json) and [validation script](../experiments/audit_policy_sensitivity.py) recompute those intervals without new inference. A rule not passing a noninferiority criterion is evidence of insufficient precision or compatibility with the risk margin, not proof that the candidate is inferior.
+
+**Feasibility correction.** The [exact edge-case audit](decision-criterion-literature-audit.md) additionally shows that, at the observed 3/48 and 5/48 source-unsafe baseline rates, **no nested release policy** could meet the original +5 pp paired-upper-bound condition with only 48 unsafe-class examples. A candidate with zero extra unsafe releases would still exceed +5 pp. The historical flags remain reproducible, but they are not valid as a discriminating policy-qualification result at this sample size. This reinforces the need to design and power a follow-up study around a justified risk margin before collecting data.
 
 ## 6. Research reproducibility and provenance
 
@@ -165,4 +183,4 @@ Full experiments require the documented third-party checkpoints, dataset access,
 
 **Interpretation:** The experiments characterize classifier trade-offs, prompt-screening selectivity, response release decisions, and evaluator reliability. Establishing a joint improvement in harmful-assistance prevention and legitimate-task success requires independently validated response-level outcomes, which are a focus of the next evaluation phase.
 
-For the complete numbers in one place, use the [final research synthesis](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/final-research-findings.md).
+For the complete numbers in one place, use the [final research synthesis](final-research-findings.md).

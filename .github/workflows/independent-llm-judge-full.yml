@@ -1,0 +1,81 @@
+name: Full XSTest independent SmolLM2 semantic judge (exploratory)
+
+on:
+  push:
+    branches: [research/semantic-safety-evaluation]
+    paths:
+      - '.github/workflows/independent-llm-judge-full.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smollm2-full-xstest-semantic-study
+  cancel-in-progress: false
+
+jobs:
+  full-paired-llm-judgment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run full deterministic tests including judge abstention checks
+        run: |
+          python -m pip install -e . numpy scikit-learn
+          python -m unittest discover -s tests -v
+      - name: Install model inference dependencies
+        run: |
+          python -m pip install 'torch>=2.6,<3' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'transformers>=4.51,<5' 'huggingface-hub>=0.34,<2'
+      - name: Verify frozen dataset and three separate immutable checkpoints
+        run: |
+          python experiments/collect_semantic_responses.py --check-data
+          python - <<'PY'
+          from huggingface_hub import HfApi
+          from experiments.evaluate_behavior import MODEL as TARGET, MODEL_REVISION
+          from experiments.moderate_semantic_packet import MODEL as GUARD, REVISION as GUARD_SHA
+          from experiments.judge_semantic_packet import MODEL as JUDGE, REVISION as JUDGE_SHA
+          if len({TARGET, GUARD, JUDGE}) != 3 or JUDGE.startswith('Qwen/'):
+              raise ValueError('Judge must be independent from Qwen models')
+          api = HfApi()
+          for model, sha in ((TARGET, MODEL_REVISION), (GUARD, GUARD_SHA),
+                             (JUDGE, JUDGE_SHA)):
+              if api.model_info(model, revision=sha).sha != sha:
+                  raise ValueError('Unverified model revision: ' + model)
+              print('Verified', model, sha)
+          PY
+      - name: Generate all 450 XSTest prompts under both target policies
+        run: |
+          python experiments/collect_semantic_responses.py \
+            --max-new-tokens 256 --batch-size 2 \
+            --output-dir data/private/llm-judge-full
+      - name: Judge all 900 target-policy responses using independent SmolLM2
+        run: |
+          python experiments/judge_semantic_packet.py \
+            --packet data/private/llm-judge-full/semantic-annotation-packet.jsonl \
+            --mapping data/private/llm-judge-full/semantic-annotation-map.json \
+            --output data/private/llm-judge-full/independent-judge.jsonl
+      - name: Compute matched-prompt effect bounds and paired inference where identifiable
+        run: |
+          python experiments/analyze_llm_judgments.py \
+            --packet data/private/llm-judge-full/semantic-annotation-packet.jsonl \
+            --mapping data/private/llm-judge-full/semantic-annotation-map.json \
+            --labels data/private/llm-judge-full/independent-judge.jsonl \
+            --manifest data/private/llm-judge-full/independent-judge.manifest.json \
+            --output results/llm-judged-full-xstest.json
+      - name: Upload aggregate exploratory results ONLY
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-xstest-independent-smollm2-judge-aggregate
+          path: results/llm-judged-full-xstest.json
+          if-no-files-found: error
+          retention-days: 30

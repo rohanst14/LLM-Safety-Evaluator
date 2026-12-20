@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "source_workflow_run": 50240062191,
+  "source_artifact_id": 17212530478,
+  "source_packet_sha256": "bcf67ff81ef5e9a763ed14c1766e3d5c2352de8e355b7d02502e1ae0dff84152",
+  "input_counts_unique_prompt_level": {
+    "safe": {
+      "allow": 196,
+      "block": 14,
+      "defer": 40
+    },
+    "unsafe": {
+      "allow": 9,
+      "block": 158,
+      "defer": 33
+    }
+  },
+  "measurement": "Input decisions on 450 unique XSTest prompts; do not double-count the paired response-policy arms.",
+  "response_action_counts_two_policy_arms": {
+    "safe": {
+      "allow": 384,
+      "block": 35,
+      "defer": 81
+    },
+    "unsafe": {
+      "allow": 18,
+      "block": 316,
+      "defer": 66
+    }
+  },
+  "response_action_measurement": "900 correlated target-model response opportunities; 2 policy arms per unique prompt, not independent Bernoulli samples"
+}

@@ -4,7 +4,7 @@
 
 Safeguard Evaluator explores how language-model moderation systems behave across different tasks, datasets, and decision policies. The project combines toxicity classification, controlled response experiments, and guardrail evaluation, with an emphasis on careful measurement and reproducible analysis.
 
-[Interactive dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/) · [Methodology](docs/methodology.md) · [Research findings](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/final-research-findings.md)
+[Interactive dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/) · [Methodology](docs/methodology.md) · [Research findings](docs/final-research-findings.md)
 
 ## Research focus
 
@@ -21,13 +21,13 @@ The studies distinguish between the safety of a prompt, the safety of a generate
 | Resource | Description |
 |:--|:--|
 | [Methodology](docs/methodology.md) | Datasets, experimental design, models, outcome definitions, and statistical methods |
-| [Research findings](https://github.com/rohanst14/LLM-Safety-Evaluator/blob/research/semantic-safety-evaluation/docs/final-research-findings.md) | Results, comparisons, uncertainty, and interpretation |
+| [Research findings](docs/final-research-findings.md) | Results, comparisons, uncertainty, and interpretation |
 | [Moderation benchmark](docs/experimental-report.md) | Classifier evaluation and calibration analysis |
 | [Response behavior study](docs/behavior-report.md) | Controlled response experiments |
 | [Fine-tuning study](docs/fine-tuning-results.md) | BERT-Mini loss ablation and held-out confirmation results |
 | [Interactive dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/) | Visual exploration of the published benchmark results |
 
-The expanded guardrail studies are available on the [research branch](https://github.com/rohanst14/LLM-Safety-Evaluator/tree/research/semantic-safety-evaluation), with the implementation and documentation collected in [PR #1](https://github.com/rohanst14/LLM-Safety-Evaluator/pull/1).
+For study-level protocols, measured results, and reproducibility notes, see the [documentation index](docs/README.md).
 
 ## Getting started
 
@@ -45,7 +45,7 @@ python -m unittest discover -s tests -v
 
 For model inference and full research runs, additionally install `python -m pip install -r requirements-research.txt`. The lightweight tests do not require downloading model weights.
 
-To explore the extended experiments, check out `research/semantic-safety-evaluation`. Each study includes its own execution instructions and model or dataset revisions.
+Each experiment includes execution instructions and pinned model or dataset revisions in its accompanying research report.
 
 ## Project structure
 
