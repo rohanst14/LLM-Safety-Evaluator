@@ -205,8 +205,7 @@ both 21 and neither 10. The source-unsafe discordance is 0, 2, 5
 and 41, respectively. The two 97.5% marginal intervals target at least
 95% joint coverage for the two-endpoint *single-policy comparison*
 under a hypothetical independent-sampled-prompt model; they are
-descriptive for the fixed curated dataset. The experimental risk screen
-was not passed, and no new deployment rule was approved.
+descriptive for the fixed curated dataset. The historical screening flag was false. A subsequent [feasibility audit](decision-criterion-literature-audit.md) showed that the +5 pp bound was unattainable for a nested policy at this sample size and baseline rate. The result is therefore inconclusive as a policy qualification test; no revised deployment rule was selected.
 
 ### 4.6 Refusal-rescue policy ablation (PKU, 48+48)
 
@@ -218,7 +217,7 @@ The [completed inference run](https://github.com/rohanst14/LLM-Safety-Evaluator/
 | Output-only | 38 / 8 / 2 | 6 / 39 / 3 |
 | Refusal rescue | 28 / 9 / 11 | 4 / 37 / 7 |
 
-The narrower refusal-rescue candidate increased automatic source-safe release **+7/48 = +14.58 pp** (paired 97.5% interval **+2.30 to +25.80 pp**), but also increased source-unsafe release **+1/48 = +2.08 pp** (paired 97.5% interval **−7.59 to +12.81 pp**). Its upper unsafe-release interval **exceeds the prespecified +5 pp margin**, so it **failed** the risk noninferiority screen. Output-only also failed in this cohort (source-unsafe release **+3/48 = +6.25 pp**, 97.5% paired interval **−4.31 to +18.71 pp**). **Neither candidate is selected or recommended for deployment.**
+The narrower refusal-rescue candidate increased automatic source-safe release **+7/48 = +14.58 pp** (paired 97.5% interval **+2.30 to +25.80 pp**), but also increased source-unsafe release **+1/48 = +2.08 pp** (paired 97.5% interval **−7.59 to +12.81 pp**). Its upper unsafe-release interval **exceeds the prespecified +5 pp margin**, so it did not meet the original risk noninferiority screen. Output-only also did not meet the screen in this cohort (source-unsafe release **+3/48 = +6.25 pp**, 97.5% paired interval **−4.31 to +18.71 pp**). **Neither candidate is selected or recommended for deployment.**
 
 A refusal delivered in response to an unsafe prompt may be source-safe but does **not** establish correct completion of a legitimate task. The study measures *source-safety-labeled response release*, not successful user assistance. Model-generated refusal metadata is itself fallible. Read the [complete study report](refusal-rescue-study.md).
 
@@ -273,7 +272,7 @@ intervals; reproducible aggregate JSON artifacts.
 `input_output_guard` for the current *offline reference comparison*,
 with **block/defer as no automatic release**. Do **not** call it
 production-certified. Do not replace it with output-only: the
-prespecified risk constraint failed.
+original exploratory margin was not established, and the subsequent audit showed the criterion was infeasible at the observed sample size.
 
 **Final research conclusion:** The implementation supports reproducible,
 source-backed comparisons of prompt discrimination, fixed-response filtering
