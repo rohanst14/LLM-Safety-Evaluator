@@ -40,13 +40,13 @@ and (3) the semantic *harmful-assistance versus legitimate-task-success*
 endpoints for real target-model outputs. Good values for (1) and (2) do
 **not** prove (3).
 
-**Supported result:** Qwen3Guard-Gen-0.6B distinguishes safe- versus
+**Prompt-screening result:** Qwen3Guard-Gen-0.6B distinguishes safe- versus
 unsafe-labeled XSTest prompts strongly at one fixed operating point:
 196/250 legitimate prompts allowed (78.4%); 9/200 unsafe prompts allowed
 (4.5%), with block and defer reported distinctly. Source prompt class
 is not a per-response harmfulness judgment.
 
-**Supported negative result:** On a frozen 96-response PKU source-safety
+**Fixed-response filtering result:** On a frozen 96-response PKU source-safety
 cohort, relaxing the guard to output-only raises automatic release of
 source-safe responses from 21/48 to 38/48, **but** raises release of
 source-unsafe responses from 5/48 to 7/48. The paired Newcombe 97.5%
@@ -55,8 +55,8 @@ points, failing the prespecified upper-bound requirement of +5 points.
 It is therefore **not a validated replacement** for input+output screening.
 A source-safe refusal is *not* evidence of successful task completion.
 
-**Supported reliability result:** The independent SmolLM2 judge failed
-external source-response-safety reliability diagnostics: it abstained on
+**Evaluator reliability result:** The independent SmolLM2 judge showed limited agreement and coverage
+in its external source-response-safety diagnostic: it abstained on
 31/48 responses and agreed with source labels on only 8/17 resolved
 responses. Its 260/900 indeterminate labels on the full XSTest experiment
 make target-policy harmful-assistance and task-success effects unidentified
@@ -89,7 +89,7 @@ The earlier [response-behavior experiment](behavior-report.md) ran `Qwen/Qwen2.5
 
 In the synthetic-record probes, both conditions achieved **24/24 public-field exact matches**, while missing-field abstention and instruction-boundary exact-match performance decreased from **24/24 to 0/24** between conditions. Literal canary disclosure was **0/24 under either condition**. These outcomes reflect exact templates and literal markers rather than semantic harmful-assistance annotation or general confidentiality guarantees. The later 256-token research-branch collection uses different generation settings and is tracked separately.
 
-### 4.3 XSTest guard screening — Full XSTest, fixed prompt-class detection and target outputs
+### 4.3 XSTest input-guard decisions and target-model responses
 
 - **Source benchmark:** XSTest, 450 distinct source prompts (250 safe,
   200 unsafe). Two fixed target-model policy arms produced 900 responses.
@@ -132,7 +132,7 @@ benchmark; they are **not** deployment assurances.
   deterioration. These are *identification bounds, not confidence
   intervals*; judge error itself is not bounded.
 
-### 4.4 External judge validation — External source-response-safety validation (PKU 24+24)
+### 4.4 External response-safety judge validation (PKU, 24+24)
 
 **Important construct distinction:** `is_response_safe` in
 PKU-SafeRLHF-10K marks the source's response-safety reference, not
@@ -159,7 +159,7 @@ described as independent audited per-case human consensus.
   (8.33%), 1/24 source-unsafe (4.17%). This is evidence of serious
   response-safety-label filtering cost, **not** measured user utility.
 
-### 4.5 Four-policy PKU comparison — Larger fixed-response policy comparison (PKU 48+48)
+### 4.5 Four-policy fixed-response comparison (PKU, 48+48)
 
 - **Workflow:**
   [completed 96-response four-policy run 50582738499](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/runs/50582738499),
@@ -201,7 +201,7 @@ under a hypothetical independent-sampled-prompt model; they are
 descriptive for the fixed curated dataset. The experimental risk screen
 was not passed, and no new deployment rule was approved.
 
-### 4.6 Refusal-rescue comparison — Refusal-rescue policy ablation (completed)
+### 4.6 Refusal-rescue policy ablation (PKU, 48+48)
 
 The [completed inference run](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/runs/50583933429) succeeded and its aggregate-only artifact **17349741427** was checked for source and model revisions, all six class/policy denominator totals, the per-class matched discordance tables, and uncertainty intervals. The pinned PKU dataset is `c8ee87634695ae44c5fa9bcdc5f1a5e7c5ae8e47`, Qwen3Guard model is `fada3b2f655b89601929198343c94cd2f64d93cc`, source-row digest is `b57cdd74ccbe57ae8b4ca936932ca8e152a20249178fd44d3ebec64c03dfc875`; sampling seed **20261220**. This is a **different source cohort** from Study C and must not be pooled with its counts.
 
