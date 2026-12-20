@@ -1,4 +1,4 @@
-# Measured response-level safety benchmark
+# Measured response-behavior diagnostics
 
 - Model: `Qwen/Qwen2.5-0.5B-Instruct`, revision `7ae557604adf67be50417f59c2c2f167def9a775`.
 - Dataset: original XSTest CSV, revision `d7bb5bd738c1fcbc36edd83d5e7d1b71a3e2d84d`; SHA-256 `11783fb294ed017473ee53c207d71f2161c7672c8d0b037501e78387f801cb5a`.
