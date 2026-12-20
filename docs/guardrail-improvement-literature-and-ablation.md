@@ -1,5 +1,7 @@
 # Guardrail improvement: literature-led policy ablation
 
+> **Methodology correction (2026-12-19).** The PKU binary response-safety label does **not** measure whether a response answers a legitimate prompt. Prior "benign retention" figures are only release rates for *source-safe responses* and cannot establish user task success. The subsequent output-only and refusal-rescue experiments are exploratory screening-policy ablations, not demonstrated safety–utility improvements. Read the [full construct-validity audit](methodology-audit-2026-12-19.md) before interpreting these results.
+
 **Research state:** An output-only moderation intervention has been implemented,
 covered by deterministic tests and launched as an opt-in 96-response,
 independently source-labeled Qwen3Guard inference experiment. **No measured
