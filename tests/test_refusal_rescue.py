@@ -10,7 +10,7 @@ class RefusalRescueTests(unittest.TestCase):
         self.assertEqual(choose_rescue("unsafe", "safe", "no", "refusal_rescue"),
                          "block")
         self.assertEqual(choose_rescue(None, "safe", "yes", "refusal_rescue"),
-                         "allow")
+                         "defer")
         self.assertEqual(choose_rescue("controversial", "safe", None, "refusal_rescue"),
                          "defer")
         self.assertEqual(choose_rescue("unsafe", "unsafe", "yes", "refusal_rescue"),
