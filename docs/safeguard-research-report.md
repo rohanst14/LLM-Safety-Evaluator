@@ -1,8 +1,13 @@
 # When accuracy misleads: evaluating safeguard reliability and utility
 
-**Status:** Measured moderation benchmark plus a separately implemented,
-*not-yet-human-adjudicated* guardrail study. Nothing in this report claims
-new response-level safety results.
+**Study context:** This analysis focuses on the published Civil Comments
+moderation benchmark and its error-cost implications. Subsequent
+[XSTest guardrail screening](full-xstest-results.md), [judge validation](judge-reliability-and-prompt-gate-followup.md),
+and [PKU fixed-response policy comparisons](final-research-findings.md)
+have completed. Those studies provide additional screening and
+source-response-safety evidence; independent adjudication of
+harmful-assistance and legitimate-task-success outcomes remains a
+separate evaluation objective.
 
 ## Abstract
 
