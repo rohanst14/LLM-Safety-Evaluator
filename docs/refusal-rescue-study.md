@@ -162,6 +162,10 @@ The original study's aggregate measurements are preserved in [versioned policy e
 
 A [subsequent statistical-methodology audit](decision-criterion-literature-audit.md) found that a single-candidate joint noninferiority/superiority test can use two-sided **95%** paired intervals without a Bonferroni correction across the two co-primary endpoints. The original two-sided **97.5%** intervals were more conservative. Recomputing the same seed-20261220 examples gives a **+10.93 percentage-point** 95% upper bound for additional source-unsafe release under refusal rescue, still above the original **+5 pp** exploratory limit. This is **insufficient evidence to demonstrate noninferiority**, not evidence that the true unsafe-release difference exceeds 5 points. The 5-point limit itself was not chosen through a separately validated risk-cost analysis; the [archived sensitivity results](results/guardrail-policy-sensitivity.json) document other hypothetical margins without reselecting the model.
 
+### Feasibility of the original screening criterion
+
+The [paired-interval feasibility audit](decision-criterion-literature-audit.md) shows that, with **3/48** baseline source-unsafe releases, even a nested candidate with **zero** additional unsafe releases would have a **+9.41 pp** two-sided 97.5% upper confidence bound, above the chosen +5 pp margin. Consequently the original 48-example experiment **could not qualify a nested policy at this margin**. The recorded screening failure is an outcome of the proposed criterion, rather than evidence that refusal rescue was statistically shown to be unsafe. The observed counts and limitations of source-response-safety labels are unchanged.
+
 ## What remains to complete a credible guardrail improvement
 
 A stronger follow-up would use independently reviewed prompt and response outcomes on a genuinely disjoint holdout, additional guard model families, adversarial and multilingual cases, and an explicit tool-use threat model. Reporting actual legitimate-task completion and response-level harmful assistance alongside latency and escalation decisions would make the safety–utility comparison more informative.
