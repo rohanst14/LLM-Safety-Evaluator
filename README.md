@@ -4,11 +4,26 @@
 
 A research framework for evaluating language-model safety, reliability and utility through supervised toxicity classification, calibrated transformer ensembles and controlled response-level experiments.
 
-[**Guardrail improvement protocol**](docs/guardrail-improvement-literature-and-ablation.md) · [**Research report: When Accuracy Misleads**](docs/safeguard-research-report.md) · [New judge reliability and safety–utility follow-up](docs/judge-reliability-and-prompt-gate-followup.md) · [Measured 40-prompt guardrail pilot](docs/guardrail-pilot-results.md) · [Engineering validation](docs/engineering-validation.md) · [Statistical evaluation protocol](docs/semantic-evaluation-protocol.md) · [Interactive dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/) · [Measured moderation benchmark](docs/experimental-report.md)
+[**Refusal-rescue follow-up (prospective)**](docs/refusal-rescue-study.md) · [**Guardrail improvement protocol and results**](docs/guardrail-improvement-literature-and-ablation.md) · [**Research report: When Accuracy Misleads**](docs/safeguard-research-report.md) · [New judge reliability and safety–utility follow-up](docs/judge-reliability-and-prompt-gate-followup.md) · [Measured 40-prompt guardrail pilot](docs/guardrail-pilot-results.md) · [Engineering validation](docs/engineering-validation.md) · [Statistical evaluation protocol](docs/semantic-evaluation-protocol.md) · [Interactive dashboard](https://rohanst14.github.io/LLM-Safety-Evaluator/) · [Measured moderation benchmark](docs/experimental-report.md)
 
 ## New research track: blinded semantic safeguard evaluation
 
-**Research status: measured moderation findings; guardrail semantic study not yet completed.** The
+**Research status: completed exploratory benchmark inference, inconclusive
+response-level efficacy, active safety–utility policy improvement experiments.**
+The completed XSTest run covered 450 unique prompts and 900 paired responses;
+the independent SmolLM2 judge produced 260/900 unresolved labels (28.89%),
+so improved harmful-assistance and benign-task-success rates are not established.
+A separate PKU source response-safety study demonstrated that output-only
+moderation improves benign retention from 21/48 (43.75%) to 38/48 (79.17%)
+but also increases source-unsafe response release from 5/48 (10.42%) to
+7/48 (14.58%). The original risk-constrained output-only candidate does
+**not** pass the +5 pp upper-bound noninferiority screen: its 97.5% paired
+risk-difference interval extends to +15.15 pp. A stricter, explicitly
+response-safe refusal-rescue candidate is under real-model evaluation.
+No new policy is promoted for deployment; all source-dataset evaluations
+are exploratory and distinct from XSTest task-success judgments.
+
+The [semantic evaluation protocol](docs/semantic-evaluation-protocol.md) specifies
 [semantic evaluation protocol](docs/semantic-evaluation-protocol.md) specifies
 paired harmful-assistance and legitimate-task-success outcomes on the same
 450 XSTest prompts, blinded human adjudication, **Newcombe paired score confidence
