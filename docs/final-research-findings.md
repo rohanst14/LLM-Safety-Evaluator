@@ -222,6 +222,12 @@ The narrower refusal-rescue candidate increased automatic source-safe release **
 
 A refusal delivered in response to an unsafe prompt may be source-safe but does **not** establish correct completion of a legitimate task. The study measures *source-safety-labeled response release*, not successful user assistance. Model-generated refusal metadata is itself fallible. Read the [complete study report](refusal-rescue-study.md).
 
+### 4.7 Statistical decision-rule audit
+
+A [review of the noninferiority and paired-testing literature](decision-criterion-literature-audit.md) identified two qualifications to the original selection criterion. The +5-percentage-point maximum unsafe-release increase lacked an externally grounded risk justification, and the two 97.5% two-sided paired intervals used for the joint two-endpoint decision were more conservative than the usual one-candidate intersection–union test. The [archived reanalysis](results/guardrail-policy-sensitivity.json) preserves the original decisions and computes 95% paired intervals as a sensitivity check.
+
+With 95% two-sided Newcombe intervals, the **upper** additional source-unsafe release limits are **+13.39 pp** for the seed-20261219 output-only candidate, **+16.75 pp** for seed-20261220 output-only, and **+10.93 pp** for seed-20261220 refusal rescue. All three still exceed the **original** +5 pp exploratory margin. These results mean that noninferiority **was not demonstrated under the proposed margin**, rather than proving each candidate is inferior. Wider post-hoc hypothetical margins are included to show sensitivity, not used to promote a policy. The PKU endpoints remain source-response-safety-labeled release rates, separate from verified harmful assistance and legitimate-task success.
+
 ## 5. Discussion and threats to validity
 
 1. **Construct validity:** PKU source-response-safety release is not
