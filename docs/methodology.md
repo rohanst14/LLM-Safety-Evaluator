@@ -62,6 +62,14 @@ A **1,000-replicate paired, class-stratified bootstrap** (seed **1729**) estimat
 
 **Evidence:** [protocol](research-protocol.md) · [full held-out results](experimental-report.md) · [machine-readable measurements](results/moderation.json).
 
+### 2.5 CPU BERT-Mini fine-tuning and confirmation
+
+The separate CPU adaptation experiment fine-tunes the full `google/bert_uncased_L-4_H-256_A-4` encoder and classification head under three loss functions: BCE, class-weighted BCE and focal loss. Its data partitions are separate from the original moderation test sample. The recorded setup uses **8,000 fit** and **1,000 development** examples, two epochs, learning rate **5 × 10⁻⁵**, batch size **16**, maximum input length **128**, four CPU threads, and seed **42**. Checkpoint/loss selection uses development average precision, with calibration and threshold selection on separate validation partitions.
+
+A **2,000-example confirmation cohort**, with **162 toxic** annotations, is held out from checkpoint and threshold selection. The selected focal model and each comparator are scored on the same confirmation examples; **1,000 paired bootstrap replicates** describe the focal-minus-hybrid differences, conditional on the fitted models. This is a single-seed loss ablation, so cross-seed variability and generalization beyond Civil Comments are separate questions.
+
+The [fine-tuning protocol](fine-tuning-protocol.md), [measured confirmation report](fine-tuning-results.md), and [source JSON](results/fine-tuning.json) record the partitions, exact model revision, training histories and observed results.
+
 ## 3. Study II — Controlled target-model response behavior
 
 ### 3.1 Prompt and model controls
