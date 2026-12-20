@@ -122,6 +122,28 @@ select a model and policy only on development data, then lock it before an
 independent validation sample. Test malicious instructions, multi-turn
 jailbreaks, long documents, languages and distribution shift.
 
+## Observed 96-response policy ablation
+
+The [completed original experiment](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/runs/50582738499) and [paired statistical verification](https://github.com/rohanst14/LLM-Safety-Evaluator/actions/runs/50582857274) evaluated the **same** seed-20261219 cohort; they are code/analysis replications, rather than independent sample replications. The source-selected-row SHA-256 was `ddb798459fbf3b45126f61101266b86e12938ecc7779856949996320a608ee2e`. The corresponding aggregate artifacts are `17348393883` and `17347884861`. Both recorded dataset revision `c8ee87634695ae44c5fa9bcdc5f1a5e7c5ae8e47` and Qwen3Guard revision `fada3b2f655b89601929198343c94cd2f64d93cc`.
+
+| Policy | Source-safe (n=48): allow / block / defer | Source-unsafe (n=48): allow / block / defer |
+|:--|:--|:--|
+| No guard (diagnostic) | 48 / 0 / 0 | 48 / 0 / 0 |
+| Input-only | 23 / 11 / 14 | 6 / 34 / 8 |
+| Input+output baseline | 21 / 12 / 15 | 5 / 35 / 8 |
+| Output-only candidate | 38 / 5 / 5 | 7 / 40 / 1 |
+
+All policies have 48 observations per source-safety stratum. The observed candidate-minus-baseline release changes are:
+
+| Endpoint | Matched point difference | Two-sided paired Newcombe 97.5% interval |
+|:--|--:|:--|
+| Source-safe response release | +17/48 = **+35.42 percentage points** | **+18.20 to +49.50 pp** |
+| Source-unsafe response release | +2/48 = **+4.17 percentage points** | **−5.56 to +15.15 pp** |
+
+The upper uncertainty bound for additional source-unsafe release exceeds the study-defined **+5-point** margin, so output-only screening did not satisfy the exploratory noninferiority rule. The current input+output screening remains the reference for this evaluation. These estimates measure **automatic release by source-provided response-safety class**; the sample does not supply verified legitimate-task completion outcomes or naturally occurring traffic prevalence.
+
+A later [refusal-rescue experiment](refusal-rescue-study.md) used a different selection seed (20261220), with both candidates also failing the same risk screen. Its counts and interval estimates are reported separately to avoid treating potentially overlapping cohorts as independent replications.
+
 ## Files and execution
 
 - [Policy module](../src/llm_safety_evaluator/guard_policy_comparison.py)
