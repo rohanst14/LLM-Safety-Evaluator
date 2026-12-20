@@ -1,4 +1,4 @@
-# LLM Safety Evaluation & Reliability
+# Safeguard Evaluator: Reliability and Safety–Utility Trade-offs in LLM Guardrails
 
 **Research and reproducible benchmarks for content moderation, calibrated classification, and language-model safety behavior.**
 
