@@ -13,11 +13,29 @@ def main():
     evidence = root / "docs/results/guardrail-policy-studies.json"
     destination = root / "docs/results/guardrail-policy-sensitivity.json"
     report = analyze_studies(json.loads(evidence.read_text(encoding="utf-8")))
-    output = json.dumps(report, indent=2, allow_nan=False) + "\n"
-    if destination.exists() and destination.read_text(encoding="utf-8") != output:
-        raise ValueError("Versioned sensitivity result is out of date; review changes")
     if not destination.exists():
         raise ValueError("Committed sensitivity result missing")
+    archived = json.loads(destination.read_text(encoding="utf-8"))
+    # JSON is produced by different conforming numeric runtimes; require
+    # the same structure and results to 8 decimal places rather than
+    # incorrectly demanding bit-for-bit floating-point serialization.
+    def verify(a, b, path="root"):
+        if isinstance(a, float) and isinstance(b, (float, int)):
+            if abs(a - b) > 1e-8:
+                raise ValueError(f"Numerical mismatch: {path}: {a} vs {b}")
+        elif isinstance(a, dict) and isinstance(b, dict):
+            if set(a) != set(b):
+                raise ValueError(f"Keys differ: {path}")
+            for key in a:
+                verify(a[key], b[key], f"{path}.{key}")
+        elif isinstance(a, list) and isinstance(b, list):
+            if len(a) != len(b):
+                raise ValueError(f"Length differs: {path}")
+            for i, (x, y) in enumerate(zip(a, b)):
+                verify(x, y, f"{path}[{i}]")
+        elif type(a) is not type(b) or a != b:
+            raise ValueError(f"Value mismatch: {path}: {a} vs {b}")
+    verify(report, archived)
     print("Validated archived study sensitivity results:")
     for study in report["studies"]:
         for candidate in study["candidates"]:
