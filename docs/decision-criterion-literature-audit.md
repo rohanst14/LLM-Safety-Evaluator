@@ -18,7 +18,7 @@ Source: [EMA, *Guideline on the Choice of the Non-Inferiority Margin*](https://w
 
 **Failure to demonstrate noninferiority is not demonstrated inferiority.** An interval that extends above a selected noninferiority margin means the experiment has **insufficient evidence to exclude a larger increase**, not that the candidate's true unsafe-release difference is necessarily larger than the margin. Point estimates and uncertainty both matter.
 
-Source: [FDA, *Non-Inferiority Clinical Trials to Establish Effectiveness*](https://www.fda.gov/media/78504/download); [Schumi and Wittes, *Through the looking glass: Understanding non-inferiority*](https://pmc.ncbi.nlm.nih.gov/articles/PMC2701110/).
+Source: [FDA, *Non-Inferiority Clinical Trials to Establish Effectiveness*](https://www.fda.gov/media/78504/download); [Schumi and Wittes, *Through the looking glass: Understanding non-inferiority*](https://pmc.ncbi.nlm.nih.gov/articles/PMC3113981/).
 
 **Two required endpoints form an intersection–union test (IUT).** If a *single* candidate must demonstrate both source-safe retention improvement and unsafe-release noninferiority, two one-sided 2.5%-level tests can be performed at their nominal component levels, with **no endpoint Bonferroni adjustment required for the joint decision**. Two-sided **95%** intervals correspond to those one-sided 97.5%-confidence limits. The historical **97.5% two-sided** intervals were *more conservative than necessary for the one-candidate joint IUT*, but they can additionally provide at least 95% simultaneous coverage for the two interval statements by Bonferroni. Comparing or selecting among **multiple candidates** is a different multiplicity problem, so a confirmatory design must account for the number of selected policies.
 
