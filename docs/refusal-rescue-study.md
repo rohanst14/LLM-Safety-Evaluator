@@ -2,7 +2,7 @@
 
 The study tests a narrow release rule for responses classified as safe refusals. Its endpoints are based on source-provided response-safety labels, which are distinct from legitimate-task success. The [methodology audit](methodology-audit-2026-12-19.md) discusses this distinction in detail.
 
-**Study status:** The 96-response Qwen3Guard experiment and aggregate checks are complete. Both candidates increased source-safe response release, while uncertainty in additional source-unsafe release exceeded the study's risk margin. The input+output rule remains the comparison baseline.
+**Study status:** The 96-response Qwen3Guard experiment and aggregate checks are complete. Both candidates released more source-safe responses and some additional source-unsafe responses. A [paired-design audit](decision-criterion-literature-audit.md) showed that the original +5-point confidence-bound requirement could not qualify even an unchanged-unsafe-release nested policy at this baseline rate and sample size. The original outcomes are preserved, while the proposed pass/fail screen is treated as an infeasible exploratory design rather than evidence of policy inferiority.
 
 ## Scientific motivation and prior measured evidence
 
